@@ -33,7 +33,7 @@
     "assets"
   ],
   "scripts": {
-    "build": "rm -rf dist/src dist/test && tsc && chmod +x dist/src/cli.js",
+    "build": "if [ -f ../lib/build_atomic.mjs ]; then node ../lib/build_atomic.mjs; else tsc && chmod +x dist/src/cli.js; fi",
     "compile": "npm run build && node dist/src/cli.js compile",
     "compile:check": "npm run build && node dist/src/cli.js compile --check",
     "typecheck": "tsc --noEmit",
