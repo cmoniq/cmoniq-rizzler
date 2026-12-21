@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "tool": "tracehound",
+  "version": "1.4.0",
+  "configDefaults": {
+    "limit": 50,
+    "dir": "~/.local/state/cmon-logging"
+  },
+  "skills": [
+    {
+      "id": "use-tracehound",
+      "license": "FSL-1.1-ALv2",
+      "title": "Using `tracehound`",
+      "description": {
+        "base": "Read the cmon-logging archives of a machine with the tracehound CLI, instead of grepping the log files by hand."
+      },
+      "rizzplay": {
+        "always": false,
+        "priority": "normal",
+        "triggers": [
+          {
+            "tools": [
+              "tracehound"
+            ]
+          }
+        ],
+        "forms": {
+          "brief": "Read the archives of the machine with tracehound.",
+          "nudge": "The archives of the machine are read with tracehound."
+        }
+      },
+      "sections": [
+        {
+          "id": "commands",
+          "heading": "The commands",
+          "slices": [
+            {
+              "file": "slices/commands.md"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

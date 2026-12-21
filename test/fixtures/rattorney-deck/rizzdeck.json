@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 1,
+  "tool": "rattorney",
+  "version": "2.0.0",
+  "configDefaults": {
+    "storage": {
+      "backend": "sqlite",
+      "path": "~/.local/state/rattorney"
+    },
+    "approvals": {
+      "mode": "strict"
+    }
+  },
+  "conditions": {
+    "localStorage": {
+      "eq": {
+        "path": "config.storage.backend",
+        "value": "sqlite"
+      }
+    },
+    "remoteStorage": {
+      "eq": {
+        "path": "config.storage.backend",
+        "value": "remote"
+      }
+    },
+    "offlineStorage": {
+      "eq": {
+        "path": "config.storage.backend",
+        "value": "offline"
+      }
+    },
+    "cliOnly": {
+      "eq": {
+        "path": "target.surface",
+        "value": "cli"
+      }
+    }
+  },
+  "skills": [
+    {
+      "id": "use-rattorney",
+      "license": "FSL-1.1-ALv2",
+      "title": "Using `rattorney`",
+      "description": {
+        "base": "Use `rattorney` for the request contracts, the tasks, the incidents and the approvals of a commit.",
+        "activeParts": [
+          {
+            "when": {
+              "condition": {
+                "name": "remoteStorage"
+              }
+            },
+            "text": "On a remote store every call waits for the network."
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "commands",
+          "heading": "The commands",
+          "slices": [
+            {
+              "file": "slices/commands.md"
+            }
+          ]
+        },
+        {
+          "id": "storage",
+          "heading": "The stores",
+          "slices": [
+            {
+              "file": "slices/storage.md",
+              "emphasis": [
+                {
+                  "when": {
+                    "condition": {
+                      "name": "remoteStorage"
+                    }
+                  },
+                  "prefix": "**On a remote store:**",
+                  "callout": "important"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gates",
+          "heading": "The gates",
+          "slices": [
+            {
+              "file": "slices/gates.md"
+            }
+          ]
+        },
+        {
+          "id": "offline",
+          "heading": "While the board is unreachable",
+          "when": {
+            "condition": {
+              "name": "offlineStorage"
+            }
+          },
+          "slices": [
+            {
+              "file": "slices/offline.md"
+            }
+          ]
+        }
+      ],
+      "rizzplay": {
+        "priority": "normal",
+        "forms": {
+          "brief": "Using `rattorney`.",
+          "nudge": "Using `rattorney`."
+        }
+      }
+    },
+    {
+      "id": "request-contract",
+      "title": "The request contract",
+      "description": {
+        "base": "Record the reading of a message, ask the blocking questions and validate the result before the answer."
+      },
+      "rizzplay": {
+        "priority": "high",
+        "priorityWhen": {
+          "when": {
+            "condition": {
+              "name": "localStorage"
+            }
+          },
+          "priority": "critical"
+        },
+        "triggers": [
+          {
+            "tools": [
+              "rattorney"
+            ]
+          }
+        ],
+        "forms": {
+          "brief": "Record the reading, ask the blocking questions, validate the result.",
+          "nudge": "Read the request contract before the answer."
+        },
+        "briefParts": [
+          {
+            "when": {
+              "condition": {
+                "name": "remoteStorage"
+              }
+            },
+            "text": "The verdict waits for the network."
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "reading",
+          "heading": "The reading",
+          "slices": [
+            {
+              "file": "slices/reading.md",
+              "emphasis": [
+                {
+                  "when": {
+                    "condition": {
+                      "name": "remoteStorage"
+                    }
+                  },
+                  "callout": "warning"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tasks",
+      "title": "The tasks",
+      "description": {
+        "base": "Plan the steps of a task, record the evidence of every check and close the task when every check passed."
+      },
+      "rizzplay": {
+        "always": true,
+        "priority": "normal",
+        "forms": {
+          "brief": "Claim the task, record the evidence, close the task.",
+          "nudge": "The task is open - claim it."
+        }
+      },
+      "sections": [
+        {
+          "id": "claims",
+          "heading": "The claims",
+          "slices": [
+            {
+              "file": "slices/claims.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "commits",
+      "title": "The commits",
+      "description": {
+        "base": "Bind the approval to the paths of the commit and let the gates refuse what they refuse."
+      },
+      "rizzplay": {
+        "priority": "critical",
+        "triggers": [
+          {
+            "tools": [
+              "rattorney"
+            ],
+            "commandMatches": "git commit"
+          }
+        ],
+        "forms": {
+          "brief": "Validate the request, then commit with the paths of the work.",
+          "nudge": "The commit needs an approval."
+        }
+      },
+      "sections": [
+        {
+          "id": "gates",
+          "heading": "The gates",
+          "slices": [
+            {
+              "file": "slices/gates.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "worktree-discipline",
+      "when": {
+        "condition": {
+          "name": "localStorage"
+        }
+      },
+      "title": "The worktrees",
+      "description": {
+        "base": "Every session that changes files works in a worktree of its own.",
+        "activeParts": [
+          {
+            "when": {
+              "eq": {
+                "path": "target.ide",
+                "value": "antigravity"
+              }
+            },
+            "text": "In Antigravity the session UUID is explicit."
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "branches",
+          "heading": "The branches",
+          "slices": [
+            {
+              "file": "slices/branches.md"
+            }
+          ]
+        }
+      ],
+      "rizzplay": {
+        "priority": "normal",
+        "forms": {
+          "brief": "The worktrees.",
+          "nudge": "The worktrees."
+        }
+      }
+    },
+    {
+      "id": "memories",
+      "title": "The memories",
+      "description": {
+        "base": "Recall the memories before the work and record the lessons of the work after it."
+      },
+      "sections": [
+        {
+          "id": "store",
+          "heading": "The store",
+          "slices": [
+            {
+              "file": "slices/store.md"
+            }
+          ]
+        },
+        {
+          "id": "remote-store",
+          "heading": "On a remote store",
+          "slices": [
+            {
+              "file": "slices/remote-store.md",
+              "when": {
+                "condition": {
+                  "name": "remoteStorage"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "rizzplay": {
+        "priority": "normal",
+        "forms": {
+          "brief": "The memories.",
+          "nudge": "The memories."
+        }
+      }
+    },
+    {
+      "id": "incidents",
+      "title": "The incidents",
+      "description": {
+        "base": "Report an incident with its evidence, move it on and name the task that repairs it."
+      },
+      "sections": [
+        {
+          "id": "reporting",
+          "heading": "The reporting",
+          "slices": [
+            {
+              "file": "slices/reporting.md"
+            }
+          ]
+        },
+        {
+          "id": "offline-notices",
+          "heading": "While the board is unreachable",
+          "when": {
+            "condition": {
+              "name": "offlineStorage"
+            }
+          },
+          "slices": [
+            {
+              "file": "slices/offline-notices.md"
+            }
+          ]
+        }
+      ],
+      "rizzplay": {
+        "priority": "normal",
+        "forms": {
+          "brief": "The incidents.",
+          "nudge": "The incidents."
+        }
+      }
+    },
+    {
+      "id": "board",
+      "when": {
+        "eq": {
+          "path": "tools.reqcoon.enabled",
+          "value": true
+        }
+      },
+      "title": "The board",
+      "description": {
+        "base": "The board holds the requests and the tasks of the machine."
+      },
+      "sections": [
+        {
+          "id": "board",
+          "heading": "The board",
+          "slices": [
+            {
+              "file": "slices/board.md"
+            }
+          ]
+        }
+      ],
+      "rizzplay": {
+        "priority": "normal",
+        "forms": {
+          "brief": "The board.",
+          "nudge": "The board."
+        }
+      }
+    }
+  ],
+  "reminders": [
+    {
+      "id": "offline-mode",
+      "title": "Offline mode",
+      "purpose": "Say that the board is unreachable and land on the local main.",
+      "when": {
+        "condition": {
+          "name": "offlineStorage"
+        }
+      },
+      "priority": "high",
+      "forms": {
+        "fullFile": "files/offline-mode.md",
+        "brief": "The board is unreachable: land on the local main and say so in one line.",
+        "nudge": "The board is unreachable."
+      },
+      "standaloneFallback": {
+        "skill": "use-rattorney",
+        "section": "commands",
+        "callout": "warning"
+      }
+    },
+    {
+      "id": "memory-recall",
+      "title": "Recall the memories",
+      "purpose": "Read the memories of the work before the work starts.",
+      "priority": "normal",
+      "forms": {
+        "fullFile": "files/memory-recall.md",
+        "brief": "Read the memories of the work before the work starts.",
+        "nudge": "Read the memories first."
+      }
+    }
+  ],
+  "conditionalInstructions": [
+    {
+      "id": "requirement-identification",
+      "label": "Requirement identification",
+      "purpose": "Find the requirements that govern the work before the reading is recorded.",
+      "on": [
+        "prompt"
+      ],
+      "priority": "high",
+      "forms": {
+        "fullFile": "files/requirement-identification.md",
+        "brief": "Search the requirements that govern the work, then record them in the reading.",
+        "nudge": "Find the requirements first."
+      },
+      "standaloneFallback": {
+        "skill": "memories",
+        "section": "store",
+        "callout": "note"
+      }
+    },
+    {
+      "id": "scope-gate",
+      "label": "The scope gate",
+      "purpose": "The write gate refuses a write that no request covers.",
+      "on": [
+        "edit"
+      ],
+      "when": {
+        "condition": {
+          "name": "cliOnly"
+        }
+      },
+      "priority": "normal",
+      "forms": {
+        "fullFile": "files/scope-gate.md",
+        "brief": "The write gate refuses a write that no request covers.",
+        "nudge": "The write gate is watching."
+      }
+    }
+  ]
+}

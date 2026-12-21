@@ -1,0 +1,213 @@
+/**
+ * The schema of a rizzdeck: the one source of the usage skills, the reminders and the
+ * conditional instructions of a tool.
+ *
+ * The wording is the wording of `rizzstructions`: a prompt has three forms, a priority and a
+ * cadence, and the deck adds what a registry cannot hold - conditions that are computed from the
+ * config, the tools and the target of the machine.
+ */
+
+/** The version of the schema of a rizzdeck that this library understands. */
+export const RIZZDECK_SCHEMA_VERSION = 1
+
+/** The priority of a prompt, from the strongest to the weakest. */
+export type RizzdeckPriority = "critical" | "high" | "normal" | "low"
+
+/** The kind of a callout: a block that stands out in the text of a skill. */
+export type RizzdeckCallout = "important" | "warning" | "note"
+
+/** The kinds of a predicate, the ways a rizzdeck asks a question. */
+export const RIZZDECK_PREDICATE_KINDS = [
+  "all",
+  "any",
+  "not",
+  "eq",
+  "neq",
+  "in",
+  "exists",
+  "condition",
+] as const
+
+/** The kinds of a callout, the ways a block of a skill stands out. */
+export const RIZZDECK_CALLOUT_KINDS = ["important", "warning", "note"] as const
+
+/** The priorities of a prompt, from the strongest to the weakest. */
+export const RIZZDECK_PRIORITIES = ["critical", "high", "normal", "low"] as const
+
+/**
+ * A condition on the machine, computed from the context of a compilation.
+ *
+ * Every kind of the predicate reads one path of the context: `config.<key>` for the config of
+ * the tool, `tools.<name>.<key>` for the tools of the machine and `target.<key>` for the IDE
+ * the session runs in.
+ */
+export type RizzdeckPredicate =
+  | { readonly all: readonly RizzdeckPredicate[] }
+  | { readonly any: readonly RizzdeckPredicate[] }
+  | { readonly not: RizzdeckPredicate }
+  | { readonly eq: { readonly path: string; readonly value: unknown } }
+  | { readonly neq: { readonly path: string; readonly value: unknown } }
+  | { readonly in: { readonly path: string; readonly values: readonly unknown[] } }
+  | { readonly exists: { readonly path: string } }
+  | { readonly condition: { readonly name: string } }
+
+/** The condition on the work under which a prompt of `rizzstructions` is needed now. */
+export interface RizzdeckTrigger {
+  readonly tools?: readonly string[]
+  readonly pathContains?: readonly string[]
+  readonly commandMatches?: string
+  readonly outputMatches?: string
+  readonly promptMatches?: string
+}
+
+/** The condition on the work of a session, as `rizzstructions` writes it. */
+export interface RizzdeckWorkCondition {
+  readonly tools?: readonly string[]
+  readonly pathContains?: readonly string[]
+  readonly commandMatches?: string
+  readonly outputMatches?: string
+  readonly promptMatches?: string
+  readonly contractPhases?: readonly string[]
+}
+
+/** The activation window of a prompt: the condition and the action that follows it. */
+export interface RizzdeckTriggerWindow {
+  readonly when: RizzdeckWorkCondition
+  readonly followUpAction: string
+}
+
+/** The end of the activation window of a prompt. */
+export type RizzdeckUntil = "step-end" | "turn-end" | "scope-end" | RizzdeckWorkCondition
+
+/** The cadence of a prompt while it is active. */
+export type RizzdeckCadence = { readonly kind: "budgeted" } | { readonly kind: "every-n"; readonly n: number }
+
+/** The emphasis of a slice: a prefix and a callout that frame the block of the slice. */
+export interface RizzdeckEmphasis {
+  readonly when?: RizzdeckPredicate
+  readonly prefix?: string
+  readonly callout?: RizzdeckCallout
+}
+
+/** One slice of a section: a file of the rizzdeck, reused by every section that names it. */
+export interface RizzdeckSlice {
+  readonly file: string
+  readonly when?: RizzdeckPredicate
+  readonly emphasis?: readonly RizzdeckEmphasis[]
+  readonly triggers?: readonly RizzdeckTrigger[]
+}
+
+/** One section of a skill: the slices that carry one part of the skill. */
+export interface RizzdeckSection {
+  readonly id: string
+  readonly heading?: string
+  readonly when?: RizzdeckPredicate
+  readonly slices: readonly RizzdeckSlice[]
+}
+
+/** One part of a description that is only in the description while its condition holds. */
+export interface RizzdeckDescriptionPart {
+  readonly when: RizzdeckPredicate
+  readonly text: string
+}
+
+/** The description of a skill: a fixed text and the parts that come and go. */
+export interface RizzdeckDescription {
+  readonly base: string
+  readonly activeParts?: readonly RizzdeckDescriptionPart[]
+}
+
+/** The priority of a prompt, and the condition under which it changes. */
+export interface RizzdeckPriorityWhen {
+  readonly when: RizzdeckPredicate
+  readonly priority: RizzdeckPriority
+}
+
+/** The rizzplay part of a skill: the prompt that `rizzstructions` delivers. */
+export interface RizzdeckRizzplay {
+  /** The prompt is delivered in every session, without waiting for a trigger. */
+  readonly always?: boolean
+  readonly priority: RizzdeckPriority
+  readonly priorityWhen?: RizzdeckPriorityWhen
+  readonly triggers?: readonly RizzdeckTrigger[]
+  readonly forms: { readonly brief: string; readonly nudge: string }
+  readonly briefParts?: readonly RizzdeckDescriptionPart[]
+}
+
+/** One skill of a rizzdeck. */
+export interface RizzdeckSkill {
+  readonly id: string
+  readonly when?: RizzdeckPredicate
+  readonly license?: string
+  readonly title: string
+  readonly description: RizzdeckDescription
+  readonly rizzplay: RizzdeckRizzplay
+  readonly sections: readonly RizzdeckSection[]
+}
+
+/** The three forms of a prompt of a rizzdeck: the full one lives in a file of the rizzdeck. */
+export interface RizzdeckForms {
+  readonly fullFile: string
+  readonly brief: string
+  readonly nudge: string
+}
+
+/**
+ * The place a prompt takes in a standalone skill.
+ *
+ * A prompt that `rizzstructions` delivers does not vanish in a standalone skill: the fallback
+ * names the skill and the section that carry it.
+ */
+export interface RizzdeckStandaloneFallback {
+  readonly skill: string
+  readonly section: string
+  readonly callout?: RizzdeckCallout
+}
+
+/** One reminder of a rizzdeck: an instruction that holds in every session. */
+export interface RizzdeckReminder {
+  readonly id: string
+  readonly title: string
+  readonly purpose?: string
+  readonly when?: RizzdeckPredicate
+  readonly on?: string | readonly string[]
+  readonly priority?: RizzdeckPriority
+  readonly priorityWhen?: RizzdeckPriorityWhen
+  readonly cadence?: RizzdeckCadence
+  readonly trigger?: RizzdeckTriggerWindow
+  readonly until?: RizzdeckUntil
+  readonly forms: RizzdeckForms
+  readonly standaloneFallback?: RizzdeckStandaloneFallback
+}
+
+/** One conditional instruction of a rizzdeck: an instruction that speaks on its events. */
+export interface RizzdeckConditionalInstruction {
+  readonly id: string
+  readonly label: string
+  readonly purpose?: string
+  readonly when?: RizzdeckPredicate
+  readonly on: string | readonly string[]
+  readonly priority?: RizzdeckPriority
+  readonly priorityWhen?: RizzdeckPriorityWhen
+  readonly cadence?: RizzdeckCadence
+  readonly trigger?: RizzdeckTriggerWindow
+  readonly until?: RizzdeckUntil
+  readonly forms: RizzdeckForms
+  readonly standaloneFallback?: RizzdeckStandaloneFallback
+}
+
+/** A rizzdeck: the schema, the conditions and the files the deck refers to. */
+export interface Rizzdeck {
+  readonly schemaVersion: number
+  readonly tool: string
+  readonly version: string
+  readonly configDefaults?: Record<string, unknown>
+  readonly conditions?: Readonly<Record<string, RizzdeckPredicate>>
+  readonly skills: readonly RizzdeckSkill[]
+  readonly reminders?: readonly RizzdeckReminder[]
+  readonly conditionalInstructions?: readonly RizzdeckConditionalInstruction[]
+  /** The text of every file the deck refers to, by its name relative to the rizzdeck folder. */
+  readonly files: Readonly<Record<string, string>>
+  /** The rizzdeck.json the deck was loaded from. */
+  readonly source: string
+}

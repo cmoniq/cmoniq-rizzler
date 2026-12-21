@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["test/*.test.ts"],
+  "includeEntryExports": true,
+  "ignoreIssues": {
+    "src/index.ts": ["exports"],
+    "src/types.ts": ["types"],
+    "src/context.ts": ["types"],
+    "src/compile-skill.ts": ["types"],
+    "src/compile-rizzplay.ts": ["types"]
+  }
+}

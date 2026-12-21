@@ -1,0 +1,166 @@
+import { strict as assert } from "node:assert"
+import { join } from "node:path"
+import { test } from "node:test"
+import { compileRizzplay } from "../src/compile-rizzplay.js"
+import { loadRizzdeck } from "../src/load-rizzdeck.js"
+import type { RizzdeckContext } from "../src/context.js"
+import type { Rizzdeck } from "../src/types.js"
+import { fixtureFolder } from "./fixture-path.js"
+
+/** The dynamic deck of rattorney. */
+const DECK = loadRizzdeck(fixtureFolder("rattorney-deck"))
+
+/** The static deck of tracehound. */
+const STATIC_DECK = loadRizzdeck(fixtureFolder("tracehound-deck"))
+
+/** The context of a machine with a local store. */
+const LOCAL: RizzdeckContext = {
+  config: { storage: { backend: "sqlite" } },
+  tools: { reqcoon: { enabled: true }, rattorney: { enabled: true } },
+  target: { surface: "tools+cli", ide: "opencode" },
+}
+
+/** The context of a machine with a remote store. */
+const REMOTE: RizzdeckContext = {
+  config: { storage: { backend: "remote" } },
+  tools: { reqcoon: { enabled: true }, rattorney: { enabled: true } },
+  target: { surface: "cli", ide: "antigravity" },
+}
+
+/** The context of a machine whose board is unreachable. */
+const OFFLINE: RizzdeckContext = {
+  config: { storage: { backend: "offline" } },
+  tools: { reqcoon: { enabled: true }, rattorney: { enabled: true } },
+  target: { surface: "tools+cli", ide: "opencode" },
+}
+
+test("the rizzplay of the static deck holds the three forms of its skill", () => {
+  const rizzplay = compileRizzplay(STATIC_DECK, {})
+
+  assert.equal(rizzplay.schemaVersion, 1)
+  assert.equal(rizzplay.tool, "tracehound")
+  assert.equal(rizzplay.version, "1.4.0")
+  assert.equal(rizzplay.readOnly, true)
+  assert.match(rizzplay.sourceRizzdeck, /tracehound-deck\/rizzdeck\.json$/)
+  assert.match(rizzplay.inputHash, /^[0-9a-f]{64}$/)
+  assert.equal(rizzplay.skills.length, 1)
+
+  const skill = rizzplay.skills[0]
+  assert.equal(skill?.id, "use-tracehound")
+  assert.equal(skill?.forms.brief, "Read the archives of the machine with tracehound.")
+  assert.equal(skill?.forms.nudge, "The archives of the machine are read with tracehound.")
+  assert.match(skill?.forms.full ?? "", /# Using `tracehound`/)
+  assert.match(skill?.forms.full ?? "", /tracehound runs/)
+})
+
+test("the rizzplay holds every skill of the deck", () => {
+  const rizzplay = compileRizzplay(DECK, LOCAL)
+
+  assert.deepEqual(
+    rizzplay.skills.map((skill) => skill.id),
+    ["use-rattorney", "request-contract", "tasks", "commits", "worktree-discipline", "memories", "incidents", "board"],
+  )
+})
+
+test("the priority of a skill changes with the condition that holds", () => {
+  const local = compileRizzplay(DECK, LOCAL).skills.find((skill) => skill.id === "request-contract")
+  const remote = compileRizzplay(DECK, REMOTE).skills.find((skill) => skill.id === "request-contract")
+
+  assert.equal(local?.priority, "critical")
+  assert.equal(remote?.priority, "high")
+  assert.deepEqual(local?.priorityWhen, {
+    when: { condition: { name: "localStorage" } },
+    priority: "critical",
+  })
+})
+
+test("the brief of a skill carries the parts that are active", () => {
+  const local = compileRizzplay(DECK, LOCAL).skills.find((skill) => skill.id === "request-contract")
+  const remote = compileRizzplay(DECK, REMOTE).skills.find((skill) => skill.id === "request-contract")
+
+  assert.equal(local?.forms.brief.includes("The verdict waits for the network."), false)
+  assert.match(remote?.forms.brief ?? "", /The verdict waits for the network\./)
+})
+
+test("the triggers of a skill are the union of the ones of the deck and of its slices", () => {
+  const skill = compileRizzplay(DECK, LOCAL).skills.find((entry) => entry.id === "commits")
+
+  assert.deepEqual(skill?.triggers, [{ tools: ["rattorney"], commandMatches: "git commit" }])
+})
+
+test("a trigger on the output of a command travels into the rizzplay", () => {
+  const deck = loadRizzdeck(fixtureFolder("rattorney-deck"))
+  const withOutput: Rizzdeck = {
+    ...deck,
+    skills: deck.skills.map((skill) =>
+      skill.id !== "commits" || !skill.rizzplay
+        ? skill
+        : {
+            ...skill,
+            rizzplay: {
+              ...skill.rizzplay,
+              triggers: [{ tools: ["rattorney"], outputMatches: "split base branch" }],
+            },
+          },
+    ),
+  }
+
+  const skill = compileRizzplay(withOutput, LOCAL).skills.find((entry) => entry.id === "commits")
+
+  assert.deepEqual(skill?.triggers, [{ tools: ["rattorney"], outputMatches: "split base branch" }])
+})
+
+test("the emphasis of the active slices travels with the skill", () => {
+  const local = compileRizzplay(DECK, LOCAL).skills.find((skill) => skill.id === "request-contract")
+  const remote = compileRizzplay(DECK, REMOTE).skills.find((skill) => skill.id === "request-contract")
+
+  assert.deepEqual(local?.emphasis, [])
+  assert.deepEqual(remote?.emphasis, [{ slice: "slices/reading.md", callout: "warning" }])
+  assert.match(remote?.forms.full ?? "", /> \[!WARNING\]/)
+})
+
+test("the rizzplay holds the prompts that are active in the context", () => {
+  const local = compileRizzplay(DECK, LOCAL)
+  const offline = compileRizzplay(DECK, OFFLINE)
+
+  assert.deepEqual(
+    local.reminders.map((reminder) => reminder.id),
+    ["memory-recall"],
+  )
+  assert.deepEqual(
+    offline.reminders.map((reminder) => reminder.id),
+    ["offline-mode", "memory-recall"],
+  )
+  assert.deepEqual(
+    local.conditionalInstructions.map((instruction) => instruction.id),
+    ["requirement-identification"],
+  )
+})
+
+test("the full form of a prompt is the text of its file", () => {
+  const rizzplay = compileRizzplay(DECK, OFFLINE)
+  const reminder = rizzplay.reminders.find((entry) => entry.id === "offline-mode")
+
+  assert.match(reminder?.forms.full ?? "", /Offline mode is active/)
+  assert.equal(reminder?.forms.brief, "The board is unreachable: land on the local main and say so in one line.")
+  assert.equal(reminder?.forms.nudge, "The board is unreachable.")
+  assert.equal(reminder?.priority, "high")
+  assert.deepEqual(reminder?.standaloneFallback, {
+    skill: "use-rattorney",
+    section: "commands",
+    callout: "warning",
+  })
+})
+
+test("the hash of the inputs changes with the context", () => {
+  const local = compileRizzplay(DECK, LOCAL)
+  const remote = compileRizzplay(DECK, REMOTE)
+  const again = compileRizzplay(DECK, LOCAL)
+
+  assert.notEqual(local.inputHash, remote.inputHash)
+  assert.equal(local.inputHash, again.inputHash)
+})
+
+test("the rizzplay of the same deck and the same context is the same", () => {
+  assert.deepEqual(compileRizzplay(DECK, LOCAL), compileRizzplay(DECK, LOCAL))
+})

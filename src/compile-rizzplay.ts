@@ -1,0 +1,224 @@
+/**
+ * The compilation of a rizzdeck into a rizzplay.
+ *
+ * A rizzplay is the read-only JSON of the prompts of a tool: `rizzstructions` reads it and
+ * paces the prompts, and nobody edits it. The compilation carries the hash of its inputs, so
+ * that a consumer can tell two rizzplays apart without reading them.
+ */
+import { createHash } from "node:crypto"
+import { canonicalJson } from "./canonical-json.js"
+import { compileSkill, renderSkillBody, type CompiledEmphasis } from "./compile-skill.js"
+import { readDeckFile } from "./read-deck-file.js"
+import type { RizzdeckContext } from "./context.js"
+import { evaluateRizzdeckPredicate } from "./predicates.js"
+import { validateRizzdeck } from "./validate-rizzdeck.js"
+import type {
+  Rizzdeck,
+  RizzdeckCadence,
+  RizzdeckPredicate,
+  RizzdeckPriority,
+  RizzdeckPriorityWhen,
+  RizzdeckStandaloneFallback,
+  RizzdeckTrigger,
+  RizzdeckTriggerWindow,
+  RizzdeckUntil,
+} from "./types.js"
+
+/** The three forms of a prompt of a rizzplay. */
+export interface RizzplayForms {
+  readonly full: string
+  readonly brief: string
+  readonly nudge: string
+}
+
+/** One skill of a rizzplay. */
+export interface RizzplaySkill {
+  readonly id: string
+  readonly title: string
+  readonly description: string
+  readonly license?: string
+  /** The prompt is delivered in every session, without waiting for a trigger. */
+  readonly always: boolean
+  readonly priority: RizzdeckPriority
+  /** The condition under which the priority of the prompt changes. */
+  readonly priorityWhen?: RizzdeckPriorityWhen
+  /** The triggers of the prompt: the ones of the deck and the ones of the active slices. */
+  readonly triggers: readonly RizzdeckTrigger[]
+  /** The emphasis of the active slices. */
+  readonly emphasis: readonly CompiledEmphasis[]
+  readonly forms: RizzplayForms
+}
+
+/** One prompt of a rizzplay: a reminder or a conditional instruction. */
+export interface RizzplayPrompt {
+  readonly id: string
+  readonly title: string
+  readonly purpose?: string
+  readonly when?: RizzdeckPredicate
+  readonly on?: string | readonly string[]
+  readonly priority: RizzdeckPriority
+  readonly priorityWhen?: RizzdeckPriorityWhen
+  readonly cadence?: RizzdeckCadence
+  readonly trigger?: RizzdeckTriggerWindow
+  readonly until?: RizzdeckUntil
+  readonly forms: RizzplayForms
+  readonly standaloneFallback?: RizzdeckStandaloneFallback
+}
+
+/** A rizzplay: the read-only JSON of the prompts of a tool. */
+export interface Rizzplay {
+  readonly schemaVersion: number
+  readonly tool: string
+  readonly version: string
+  /** The rizzdeck the rizzplay was compiled from. */
+  readonly sourceRizzdeck: string
+  /** The hash of the inputs of the compilation. */
+  readonly inputHash: string
+  readonly readOnly: true
+  readonly skills: readonly RizzplaySkill[]
+  readonly reminders: readonly RizzplayPrompt[]
+  readonly conditionalInstructions: readonly RizzplayPrompt[]
+}
+
+/** The priority of a prompt: the one of the deck, or the one of its priorityWhen. */
+function priorityOf(
+  priority: RizzdeckPriority | undefined,
+  priorityWhen: RizzdeckPriorityWhen | undefined,
+  context: RizzdeckContext,
+  conditions: Rizzdeck["conditions"],
+): RizzdeckPriority {
+  if (priorityWhen !== undefined && evaluateRizzdeckPredicate(priorityWhen.when, context, conditions)) {
+    return priorityWhen.priority
+  }
+  return priority ?? "normal"
+}
+
+/** The hash of the inputs of a compilation: the deck and the context it was compiled against. */
+function inputHashOf(deck: Rizzdeck, context: RizzdeckContext): string {
+  const material = {
+    deck: {
+      schemaVersion: deck.schemaVersion,
+      tool: deck.tool,
+      version: deck.version,
+      configDefaults: deck.configDefaults ?? {},
+      conditions: deck.conditions ?? {},
+      skills: deck.skills,
+      reminders: deck.reminders ?? [],
+      conditionalInstructions: deck.conditionalInstructions ?? [],
+      files: deck.files,
+    },
+    context: {
+      config: context.config ?? {},
+      tools: context.tools ?? {},
+      target: context.target ?? {},
+    },
+  }
+  return createHash("sha256").update(canonicalJson(material)).digest("hex")
+}
+
+/**
+ * Compile the prompts of a deck into a rizzplay.
+ *
+ * Only the prompts that are active in this context are compiled, and only the skills that
+ * declare a rizzplay part: a skill without one is a standalone skill of the tool itself.
+ */
+export function compileRizzplay(deck: Rizzdeck, context: RizzdeckContext = {}): Rizzplay {
+  validateRizzdeck(deck)
+  const conditions = deck.conditions ?? {}
+
+  const skills: RizzplaySkill[] = []
+  for (const skill of deck.skills) {
+    if (skill.when !== undefined && !evaluateRizzdeckPredicate(skill.when, context, conditions)) continue
+    const compiled = compileSkill(deck, skill, context)
+    const brief = [skill.rizzplay.forms.brief, ...activeBriefParts(skill.rizzplay.briefParts, context, conditions)]
+      .map((text) => text.trim())
+      .filter((text) => text.length > 0)
+      .join(" ")
+    skills.push({
+      id: skill.id,
+      title: skill.title,
+      description: compiled.description,
+      ...(skill.license !== undefined ? { license: skill.license } : {}),
+      always: skill.rizzplay.always ?? false,
+      priority: priorityOf(skill.rizzplay.priority, skill.rizzplay.priorityWhen, context, conditions),
+      ...(skill.rizzplay.priorityWhen !== undefined ? { priorityWhen: skill.rizzplay.priorityWhen } : {}),
+      triggers: compiled.triggers,
+      emphasis: compiled.emphasis,
+      forms: { full: renderSkillBody(compiled), brief, nudge: skill.rizzplay.forms.nudge },
+    })
+  }
+
+  const reminders: RizzplayPrompt[] = []
+  for (const reminder of deck.reminders ?? []) {
+    if (reminder.when !== undefined && !evaluateRizzdeckPredicate(reminder.when, context, conditions)) continue
+    reminders.push({
+      id: reminder.id,
+      title: reminder.title,
+      ...(reminder.purpose !== undefined ? { purpose: reminder.purpose } : {}),
+      ...(reminder.when !== undefined ? { when: reminder.when } : {}),
+      ...(reminder.on !== undefined ? { on: reminder.on } : {}),
+      priority: priorityOf(reminder.priority, reminder.priorityWhen, context, conditions),
+      ...(reminder.priorityWhen !== undefined ? { priorityWhen: reminder.priorityWhen } : {}),
+      ...(reminder.cadence !== undefined ? { cadence: reminder.cadence } : {}),
+      ...(reminder.trigger !== undefined ? { trigger: reminder.trigger } : {}),
+      ...(reminder.until !== undefined ? { until: reminder.until } : {}),
+      forms: {
+        full: readDeckFile(deck, reminder.forms.fullFile).trim(),
+        brief: reminder.forms.brief,
+        nudge: reminder.forms.nudge,
+      },
+      ...(reminder.standaloneFallback !== undefined ? { standaloneFallback: reminder.standaloneFallback } : {}),
+    })
+  }
+
+  const conditionalInstructions: RizzplayPrompt[] = []
+  for (const instruction of deck.conditionalInstructions ?? []) {
+    if (instruction.when !== undefined && !evaluateRizzdeckPredicate(instruction.when, context, conditions)) continue
+    conditionalInstructions.push({
+      id: instruction.id,
+      title: instruction.label,
+      ...(instruction.purpose !== undefined ? { purpose: instruction.purpose } : {}),
+      ...(instruction.when !== undefined ? { when: instruction.when } : {}),
+      on: instruction.on,
+      priority: priorityOf(instruction.priority, instruction.priorityWhen, context, conditions),
+      ...(instruction.priorityWhen !== undefined ? { priorityWhen: instruction.priorityWhen } : {}),
+      ...(instruction.cadence !== undefined ? { cadence: instruction.cadence } : {}),
+      ...(instruction.trigger !== undefined ? { trigger: instruction.trigger } : {}),
+      ...(instruction.until !== undefined ? { until: instruction.until } : {}),
+      forms: {
+        full: readDeckFile(deck, instruction.forms.fullFile).trim(),
+        brief: instruction.forms.brief,
+        nudge: instruction.forms.nudge,
+      },
+      ...(instruction.standaloneFallback !== undefined
+        ? { standaloneFallback: instruction.standaloneFallback }
+        : {}),
+    })
+  }
+
+  return {
+    schemaVersion: 1,
+    tool: deck.tool,
+    version: deck.version,
+    sourceRizzdeck: deck.source,
+    inputHash: inputHashOf(deck, context),
+    readOnly: true,
+    skills,
+    reminders,
+    conditionalInstructions,
+  }
+}
+
+/** The parts of the brief form that are active in this context. */
+function activeBriefParts(
+  parts: readonly { readonly when: RizzdeckPredicate; readonly text: string }[] | undefined,
+  context: RizzdeckContext,
+  conditions: Rizzdeck["conditions"],
+): string[] {
+  const texts: string[] = []
+  for (const part of parts ?? []) {
+    if (!evaluateRizzdeckPredicate(part.when, context, conditions)) continue
+    texts.push(part.text)
+  }
+  return texts
+}

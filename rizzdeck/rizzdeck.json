@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "tool": "rizzler",
+  "version": "0.1.0",
+  "skills": [
+    {
+      "id": "write-rizzdeck",
+      "license": "FSL-1.1-ALv2",
+      "title": "Writing a rizzdeck",
+      "description": {
+        "base": "Write the rizzdeck of a Cmoniq tool: the schema of the deck, the conditions that ask the machine, the slices that are written once and used many times, the rizzplay forms that rizzstructions delivers, and the compile and the check that keep the deck and the files of the tool in step."
+      },
+      "rizzplay": {
+        "always": false,
+        "priority": "normal",
+        "triggers": [
+          {
+            "promptMatches": "rizzdeck|rizzler compile|rizzplay"
+          },
+          {
+            "pathContains": [
+              "rizzdeck"
+            ]
+          }
+        ],
+        "forms": {
+          "brief": "Write the rizzdeck of the tool: the schema, the conditions, the slices, the rizzplay forms, and the compile and the check.",
+          "nudge": "The rizzdeck of a tool is written once and compiled into the skills of every IDE."
+        }
+      },
+      "sections": [
+        {
+          "id": "the-schema",
+          "heading": "The schema of a rizzdeck",
+          "slices": [
+            {
+              "file": "slices/schema.md"
+            }
+          ]
+        },
+        {
+          "id": "the-conditions",
+          "heading": "The conditions",
+          "slices": [
+            {
+              "file": "slices/conditions.md"
+            }
+          ]
+        },
+        {
+          "id": "the-slices",
+          "heading": "The slices, written once and used many times",
+          "slices": [
+            {
+              "file": "slices/slices.md"
+            }
+          ]
+        },
+        {
+          "id": "the-rizzplay-forms",
+          "heading": "The rizzplay forms",
+          "slices": [
+            {
+              "file": "slices/rizzplay-forms.md"
+            }
+          ]
+        },
+        {
+          "id": "compile-and-check",
+          "heading": "Compile and check",
+          "slices": [
+            {
+              "file": "slices/compile-and-check.md"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
