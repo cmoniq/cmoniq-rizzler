@@ -1,7 +1,7 @@
 {
   "name": "@cmoniq/cmoniq-rizzler",
   "version": "0.1.0",
-  "description": "the rizzdeck compiler of the cmoniq tools: it turns a rizzdeck into native IDE skills and into a read-only rizzplay",
+  "description": "Single-source rizzdeck compiler for native IDE skills and rizzplays",
   "license": "FSL-1.1-ALv2",
   "repository": {
     "type": "git",
@@ -28,7 +28,9 @@
     "skills",
     "rizzdeck",
     "rizzplay",
-    "README.md"
+    "README.md",
+    "llms.txt",
+    "assets"
   ],
   "scripts": {
     "build": "rm -rf dist/src dist/test && tsc && chmod +x dist/src/cli.js",

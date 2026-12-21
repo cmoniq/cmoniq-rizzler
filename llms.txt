@@ -1,0 +1,21 @@
+# @cmoniq/cmoniq-rizzler
+
+> Author agent instructions once — every IDE receives each skill once, without touching user-authored skills.
+
+Single-source rizzdeck compiler turning `rizzdeck/` sources into native IDE `SKILL.md` files and read-only `rizzstructions` rizzplays.
+
+## Entry points
+- [README](README.md): Install, TypeScript API, rizzdeck schema, condition operators, and CLI reference.
+
+## TypeScript API
+- `loadRizzdeck`, `validateRizzdeck`, `resolveRizzdeckContext`: Load, validate, and build compilation context for a rizzdeck.
+- `compileStandaloneSkills`, `compileRizzplay`: Compile native `SKILL.md` payloads and read-only rizzplay JSON.
+- `installToolSkills`, `checkToolSkills`, `removeToolSkills`, `syncToolSkills`: Manage IDE skill installation and rizzplay storage without overwriting user-authored skills.
+
+## Agent CLI commands
+- `rizzler validate <deck> --json`: Validate a rizzdeck and report every schema or slice problem.
+- `rizzler compile <deck> --check --json`: Verify compiled skills and rizzplay match the deck without writing files.
+- `rizzler check-tool <tool> --json`: Check a tool's installed skills and rizzplays across every IDE.
+- `rizzler init --json`: Install rizzler's bundled `write-rizzdeck` skill and register rizzler.
+- `rizzler doctor --json`: Verify rizzler's installed skills and registry entry are in step.
+- `rizzler uninstall --json`: Remove rizzler's installed skills, rizzplay, and registry entry.
