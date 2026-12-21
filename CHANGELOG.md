@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to `@cmoniq/cmoniq-rizzler` are documented in this file.
+
+## 0.2.0 - 2026-12-21
+
+### Added
+
+- Deterministic rizzdeck compiler (`loadRizzdeck`, `validateRizzdeck`, `compileStandaloneSkills`, `compileRizzplay`) turning single-source Markdown slices into native `SKILL.md` files and read-only rizzplay JSON.
+- Tool-level multi-IDE skill installation, checking, removal, self-healing sync (`syncToolSkills`), and rizzplay push callbacks across OpenCode, Claude Code, Codex, and Antigravity.
+- Lifecycle CLI commands (`init`, `update`, `doctor`, `uninstall`, `check-tool`, and `compile --check`) with bundled `write-rizzdeck` skill.
+- Public Tier 3 library kit (`README.md`, `llms.txt`, and `assets/cmoniq-wordmark.svg`).
+
+### Changed
+
+- Replaced the internal IDE union with `AgenticIde` from `@cmoniq/cmoniq-ide-adapter`.
+- Rizzplay vs native `SKILL.md` delivery switches automatically based on `rizzstructions` and plugin-slot presence while leaving user-authored skills untouched.
+
+### Fixed
+
+- Isolated CLI tests from host `cmoniq-tools.json`.
+- Explicit refusals with recovery commands on missing slice files and invalid condition roots; `init` honors named deck paths.

@@ -1,6 +1,6 @@
 {
   "name": "@cmoniq/cmoniq-rizzler",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Single-source rizzdeck compiler for native IDE skills and rizzplays",
   "license": "FSL-1.1-ALv2",
   "repository": {
@@ -45,7 +45,7 @@
   },
   "dependencies": {
     "@cmoniq/cmoniq-config": "^0.2.0",
-    "@cmoniq/cmoniq-ide-adapter": "^0.1.0",
+    "@cmoniq/cmoniq-ide-adapter": "^0.2.0",
     "@cmoniq/cmoniq-logging": "^0.3.0"
   },
   "devDependencies": {
