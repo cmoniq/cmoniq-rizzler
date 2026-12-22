@@ -10,7 +10,7 @@ Author agent instructions once — every IDE receives each skill once, without t
 npm install @cmoniq/cmoniq-rizzler
 ```
 
-Requires Node.js >= 20.
+Requires Node.js >= 22.
 
 ## Usage
 
