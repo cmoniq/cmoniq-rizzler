@@ -256,7 +256,7 @@ rizzler validate           # names every problem of the deck at once
 The same deck and the same context always compile to the same files, so a file of the skill
 folder can be compared with the deck byte for byte.
 
-The tools of the family deliver their skills the same way: `rizzler init` installs the skills of
+The tools of the family deliver their skills the same way: `rizzler init --yes` installs the skills of
 the rizzdeck of the rizzler itself, and every other tool of the family asks the rizzler for the
 same install. Where `rizzstructions` governs the skills of a tool, the rizzplay of the tool goes
 into the store of `rizzstructions` and no skill file is written into the IDE; where it does not,

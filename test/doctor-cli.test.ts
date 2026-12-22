@@ -26,7 +26,7 @@ function withIdes(run: (env: NodeJS.ProcessEnv) => void): void {
 test("the command line finds the machine in step after the init of the rizzler", () => {
   withIdes(() => {
     const init = collector()
-    assert.equal(runRizzler(["init"], init.io), 0)
+    assert.equal(runRizzler(["init", "--yes"], init.io), 0)
 
     const io = collector()
     assert.equal(runRizzler(["doctor", "--json"], io.io), 0)
@@ -52,9 +52,9 @@ test("the command line names what is missing when the rizzler is not installed",
     assert.ok(skills !== undefined)
     assert.ok(registry !== undefined)
     assert.equal(skills.ok, false)
-    assert.equal(skills.remediation, "rizzler init")
+    assert.equal(skills.remediation, "rizzler init --yes")
     assert.equal(registry.ok, false)
-    assert.equal(registry.remediation, "rizzler init")
+    assert.equal(registry.remediation, "rizzler init --yes")
     assert.match(registry.detail, /the rizzler is not installed/)
   })
 })
@@ -62,7 +62,7 @@ test("the command line names what is missing when the rizzler is not installed",
 test("the command line names the drift of the skills of the rizzler", () => {
   withIdes((env) => {
     const init = collector()
-    assert.equal(runRizzler(["init"], init.io), 0)
+    assert.equal(runRizzler(["init", "--yes"], init.io), 0)
     const skill = join(env["XDG_CONFIG_HOME"]!, "opencode", "skills", "write-rizzdeck", "SKILL.md")
     writeFileSync(skill, "a deck that is not the deck of the rizzler\n", "utf8")
 
@@ -84,7 +84,7 @@ test("the command line writes the verdict of the doctor on the error output", ()
     const refusal = io.err.join("\n")
     assert.match(refusal, /REFUSED: the machine is not in step with the rizzler/)
     assert.match(refusal, /FAIL skills: /)
-    assert.match(refusal, /run: rizzler init/)
+    assert.match(refusal, /run: rizzler init --yes/)
   })
 })
 

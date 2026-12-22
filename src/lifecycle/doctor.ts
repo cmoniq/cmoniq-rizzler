@@ -75,7 +75,7 @@ function checkSkills(
       name: "skills",
       ok: false,
       detail: "the package of the rizzler holds no rizzdeck: there are no skills to check",
-      remediation: "rizzler init <deck>",
+      remediation: "rizzler init <deck> --yes",
     }
   }
   let report: ToolCheckReport
@@ -86,7 +86,7 @@ function checkSkills(
       name: "skills",
       ok: false,
       detail: `the skills of the rizzler could not be checked: ${causeOf(cause)}`,
-      remediation: "rizzler init",
+      remediation: "rizzler init --yes",
     }
   }
   if (report.upToDate) {
@@ -97,7 +97,7 @@ function checkSkills(
     name: "skills",
     ok: false,
     detail: drift.length > 0 ? drift.join(", ") : "the skills of the rizzler are not in step with the machine",
-    remediation: installed ? "rizzler update" : "rizzler init",
+    remediation: installed ? "rizzler update" : "rizzler init --yes",
   }
 }
 
@@ -126,7 +126,7 @@ function checkRegistry(env: NodeJS.ProcessEnv, found: FoundEntry): RizzlerDoctor
       name: "registry",
       ok: false,
       detail: `the list of the Cmoniq tools refused: ${found.failure}`,
-      remediation: "rizzler init",
+      remediation: "rizzler init --yes",
     }
   }
   const entry = found.entry
@@ -135,7 +135,7 @@ function checkRegistry(env: NodeJS.ProcessEnv, found: FoundEntry): RizzlerDoctor
       name: "registry",
       ok: false,
       detail: `the rizzler is not installed - it is not in the list of the Cmoniq tools (${path})`,
-      remediation: "rizzler init",
+      remediation: "rizzler init --yes",
     }
   }
   if (deckOf(entry) === undefined) {
@@ -143,7 +143,7 @@ function checkRegistry(env: NodeJS.ProcessEnv, found: FoundEntry): RizzlerDoctor
       name: "registry",
       ok: false,
       detail: `the entry of the rizzler in the list of the Cmoniq tools names no rizzdeck (${path})`,
-      remediation: "rizzler init",
+      remediation: "rizzler init --yes",
     }
   }
   return { name: "registry", ok: true, detail: `the rizzler is in the list of the Cmoniq tools (${path})` }

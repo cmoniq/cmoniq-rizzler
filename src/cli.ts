@@ -55,7 +55,7 @@ const SWITCH_FLAGS: Record<Command, readonly string[]> = {
   check: ["json", "help"],
   "check-tool": ["json", "help"],
   remove: ["dry-run", "json", "help"],
-  init: ["dry-run", "json", "help"],
+  init: ["yes", "dry-run", "json", "help"],
   update: ["dry-run", "json", "help"],
   doctor: ["json", "help"],
   uninstall: ["dry-run", "json", "help"],

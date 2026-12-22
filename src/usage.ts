@@ -49,6 +49,7 @@ export const RIZZLER_USAGE = [
   "",
   "Options of init:",
   "  <deck>                    The folder of the rizzdeck (default: the deck of the package)",
+  "  --yes                     Apply changes (without --yes, init previews without writing)",
   "  --dry-run                 Write nothing and say what would happen",
   "  --json                    The result as JSON on stdout",
   "",

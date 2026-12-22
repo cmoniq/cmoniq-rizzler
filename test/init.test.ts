@@ -68,10 +68,22 @@ function run(env: NodeJS.ProcessEnv, ...args: readonly string[]): { readonly sta
   return { status: result.status, out: `${result.stdout}${result.stderr}` }
 }
 
-test("rizzler init writes the skill of the rizzler into the skill folders of the IDEs", () => {
+test("rizzler init without --yes previews without writing skills or registry", () => {
   const { env } = machine()
 
   const result = run(env, "init")
+
+  assert.equal(result.status, 1, result.out)
+  assert.match(result.out, /rizzler init --yes/)
+  assert.equal(existsSync(openCodeSkill(env)), false)
+  assert.equal(existsSync(claudeSkill(env)), false)
+  assert.equal(registryOf(env).tools["rizzler"], undefined)
+})
+
+test("rizzler init --yes writes the skill of the rizzler into the skill folders of the IDEs", () => {
+  const { env } = machine()
+
+  const result = run(env, "init", "--yes")
 
   assert.equal(result.status, 0, result.out)
   assert.ok(existsSync(openCodeSkill(env)), `the skill of the rizzler is not in OpenCode: ${result.out}`)
@@ -79,10 +91,10 @@ test("rizzler init writes the skill of the rizzler into the skill folders of the
   assert.match(readFileSync(openCodeSkill(env), "utf8"), /^---\nname: "write-rizzdeck"\n/)
 })
 
-test("rizzler init adds rizzler to the list of the Cmoniq tools", () => {
+test("rizzler init --yes adds rizzler to the list of the Cmoniq tools", () => {
   const { env } = machine()
 
-  const result = run(env, "init")
+  const result = run(env, "init", "--yes")
 
   assert.equal(result.status, 0, result.out)
   const entry = registryOf(env).tools["rizzler"]
@@ -121,7 +133,7 @@ test("rizzler init writes the rizzplay into the store of rizzstructions where ri
     writeFileSync(file.path, file.content, "utf8")
   }
 
-  const result = run(env, "init")
+  const result = run(env, "init", "--yes")
 
   assert.equal(result.status, 0, result.out)
   const store = join(config, "rizzstructions", ".generated", "rizzplays")
@@ -130,10 +142,10 @@ test("rizzler init writes the rizzplay into the store of rizzstructions where ri
   assert.ok(!existsSync(openCodeSkill(env)), `the skill file was written although rizzstructions delivers: ${result.out}`)
 })
 
-test("rizzler init installs a named deck as the tool the deck names", () => {
+test("rizzler init --yes installs a named deck as the tool the deck names", () => {
   const { env } = machine()
 
-  const result = run(env, "init", OTHER_DECK)
+  const result = run(env, "init", OTHER_DECK, "--yes")
 
   assert.equal(result.status, 0, result.out)
   const tools = registryOf(env).tools

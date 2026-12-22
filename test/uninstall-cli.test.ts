@@ -28,7 +28,7 @@ function withIdes(run: (env: NodeJS.ProcessEnv) => void): void {
 test("the command line removes what the init of the rizzler installed", () => {
   withIdes((env) => {
     const init = collector()
-    assert.equal(runRizzler(["init"], init.io), 0)
+    assert.equal(runRizzler(["init", "--yes"], init.io), 0)
     assert.ok(existsSync(skillFile(env)), init.out.join("\n"))
 
     const io = collector()
@@ -55,7 +55,7 @@ test("the command line removes what the init of the rizzler installed", () => {
 test("the command line keeps the files of another tool in the same skill folder", () => {
   withIdes((env) => {
     const init = collector()
-    assert.equal(runRizzler(["init"], init.io), 0)
+    assert.equal(runRizzler(["init", "--yes"], init.io), 0)
     const other = join(env["XDG_CONFIG_HOME"]!, "opencode", "skills", "use-something", "SKILL.md")
     mkdirSync(join(env["XDG_CONFIG_HOME"]!, "opencode", "skills", "use-something"), { recursive: true })
     writeFileSync(other, "the skill of another tool\n", "utf8")
@@ -86,7 +86,7 @@ test("the command line says that there was nothing of the rizzler to remove", ()
 test("the command line writes nothing when the uninstall is a dry run", () => {
   withIdes((env) => {
     const init = collector()
-    assert.equal(runRizzler(["init"], init.io), 0)
+    assert.equal(runRizzler(["init", "--yes"], init.io), 0)
 
     const io = collector()
     assert.equal(runRizzler(["uninstall", "--dry-run"], io.io), 0)

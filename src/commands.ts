@@ -332,11 +332,21 @@ export function initCommand(parsed: ParsedArgs, io: RizzlerIo): number {
     io.err(refuse("the package of the rizzler holds no rizzdeck: there are no skills to install."))
     return EXIT_FAILED
   }
-  const dryRun = parsed.switches.has("dry-run")
+  const explicitDryRun = parsed.switches.has("dry-run")
+  const yes = parsed.switches.has("yes")
+  const applied = yes && !explicitDryRun
+  const dryRun = !applied
+  const nextStep = parsed.positional[0] ? `rizzler init ${parsed.positional[0]} --yes` : "rizzler init --yes"
   const report = initRizzler({ deckFolder, env: process.env, dryRun })
   const registry = cmoniqToolsPath(process.env)
   if (parsed.switches.has("json")) {
-    io.out(`${JSON.stringify({ command: "init", ...report, registry }, null, 2)}\n`)
+    io.out(
+      `${JSON.stringify(
+        { command: "init", ok: applied, applied, ...report, registry, ...(applied ? {} : { nextStep }) },
+        null,
+        2,
+      )}\n`,
+    )
   } else {
     io.out(
       `the skills of the ${report.tool}: ${report.written.length} written, ${report.unchanged.length} in step, ` +
@@ -350,6 +360,9 @@ export function initCommand(parsed: ParsedArgs, io: RizzlerIo): number {
         ? `the ${report.tool} would be in the list of the Cmoniq tools: ${registry}\n`
         : `the ${report.tool} is in the list of the Cmoniq tools: ${registry}\n`,
     )
+    if (!yes && !explicitDryRun) {
+      io.out(`preview only (no files changed) — run: ${nextStep}\n`)
+    }
   }
-  return EXIT_OK
+  return applied || explicitDryRun ? EXIT_OK : EXIT_FAILED
 }

@@ -37,7 +37,7 @@ test("the command line updates the installation of the rizzler on the machine", 
 test("the command line writes nothing when the machine is in step", () => {
   withIdes((env) => {
     const init = collector()
-    assert.equal(runRizzler(["init"], init.io), 0)
+    assert.equal(runRizzler(["init", "--yes"], init.io), 0)
     const before = statSync(skillFile(env)).mtimeMs
     const text = readFileSync(skillFile(env), "utf8")
 
@@ -61,7 +61,7 @@ test("the command line writes nothing when the machine is in step", () => {
 test("the command line writes nothing when the update is a dry run", () => {
   withIdes((env) => {
     const init = collector()
-    assert.equal(runRizzler(["init"], init.io), 0)
+    assert.equal(runRizzler(["init", "--yes"], init.io), 0)
     const before = statSync(skillFile(env)).mtimeMs
 
     const io = collector()
