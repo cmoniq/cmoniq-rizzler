@@ -1,6 +1,26 @@
-# @cmoniq/cmoniq-rizzler
+<!-- generated: public-kit.readme-header -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/lockup-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/lockup-light.svg" />
+    <img src="./assets/lockup-light.svg" alt="rizzler by Cmoniq — Single-source rizzdeck compiler for native IDE skills and rizzplays" width="760" height="110" />
+  </picture>
+</p>
 
-Author agent instructions once — every IDE receives each skill once, without touching user-authored skills.
+<p align="center"><strong>Author agent instructions once — every IDE receives each skill once, without touching user-authored skills.</strong></p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/@cmoniq/cmoniq-rizzler"><img src="https://img.shields.io/npm/v/%40cmoniq%2Fcmoniq-rizzler?style=flat-square&amp;color=0EB39C&amp;label=npm" alt="npm version" /></a>
+  &nbsp;
+  <a href="https://github.com/cmoniq/cmoniq-rizzler/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/cmoniq/cmoniq-rizzler/ci.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI status" /></a>
+</p>
+
+<p align="center">
+  <a href="llms.txt"><strong><code>llms.txt</code> (For Agents)</strong></a>
+</p>
+<!-- /generated -->
+
+---
 
 `rizzler` compiles a single-source **rizzdeck** into native `SKILL.md` files for standalone IDEs and into read-only **rizzplay** JSON for `rizzstructions`. The compiler is deterministic and IDE-agnostic; installation tracks every file it wrote in `~/.config/cmoniq/cmoniq-tools.json` so user-authored skills are never overwritten or deleted.
 
