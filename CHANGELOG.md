@@ -2,6 +2,16 @@
 
 All notable changes to `@cmoniq/cmoniq-rizzler` are documented in this file.
 
+## 0.2.4 - 2026-12-22
+
+### Added
+
+- Add project brand artwork (`icon.svg`, light/dark lockups, and social preview card) and updated `README.md` header with npm and CI badges.
+
+### Changed
+
+- Update `@cmoniq/cmoniq-logging` dependency range to `^0.6.0`.
+
 ## 0.2.3 - 2026-12-22
 
 ### Changed
