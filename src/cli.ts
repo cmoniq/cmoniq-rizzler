@@ -9,9 +9,9 @@
  *
  * The command line knows no IDE: it writes into the folders it is given.
  */
-import { realpathSync } from "node:fs"
-import { resolve } from "node:path"
-import { pathToFileURL } from "node:url"
+import { readFileSync, realpathSync } from "node:fs"
+import { dirname, resolve } from "node:path"
+import { fileURLToPath, pathToFileURL } from "node:url"
 import {
   checkCommand,
   checkToolCommand,
@@ -166,6 +166,12 @@ export function parseRizzlerArgs(argv: readonly string[]): ParsedArgs | { readon
   return { command, positional, values, switches }
 }
 
+function packageVersion(): string {
+  const manifestPath = resolve(dirname(fileURLToPath(import.meta.url)), "../../package.json")
+  const parsed = JSON.parse(readFileSync(manifestPath, "utf8")) as { version?: unknown }
+  return typeof parsed.version === "string" && parsed.version.trim() !== "" ? parsed.version.trim() : "0.0.0"
+}
+
 /**
  * Run the command line and return its exit code.
  *
@@ -173,6 +179,10 @@ export function parseRizzlerArgs(argv: readonly string[]): ParsedArgs | { readon
  * that reads the result as JSON reads it from stdout alone.
  */
 export function runRizzler(argv: readonly string[], io: RizzlerIo): number {
+  if (argv[0] === "--version" || argv[0] === "-V") {
+    io.out(`${packageVersion()}\n`)
+    return EXIT_OK
+  }
   const parsed = parseRizzlerArgs(argv)
   if ("refusal" in parsed) {
     if (parsed.refusal === "") {

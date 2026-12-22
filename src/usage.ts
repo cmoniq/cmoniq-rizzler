@@ -8,6 +8,7 @@
 /** The usage of the command line. */
 export const RIZZLER_USAGE = [
   "Usage: rizzler <command> [options]",
+  "       rizzler --version | -V",
   "",
   "Commands:",
   "  compile    Compile a rizzdeck into the skills and the rizzplay of a tool",

@@ -43,6 +43,15 @@ function argvOf(command: string): string[] {
   return args.slice(1)
 }
 
+test("the command line prints the package version on --version and -V and exits 0", () => {
+  for (const flag of ["--version", "-V"]) {
+    const io = collector()
+    assert.equal(runRizzler([flag], io.io), 0)
+    assert.match(io.out.join("").trim(), /^\d+\.\d+\.\d+/)
+    assert.deepEqual(io.err, [])
+  }
+})
+
 test("the command line refuses a command it does not have, by its name", () => {
   const io = collector()
   assert.equal(runRizzler(["nope"], io.io), 2)
