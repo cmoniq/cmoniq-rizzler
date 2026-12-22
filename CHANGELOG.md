@@ -2,6 +2,16 @@
 
 All notable changes to `@cmoniq/cmoniq-rizzler` are documented in this file.
 
+## 0.2.2 - 2026-12-22
+
+### changed
+
+- ship verbatim FSL-1.1-ALv2 LICENSE, widen @cmoniq/cmoniq-ide-adapter to ^0.5.0, and add GitHub Actions OIDC publish workflow (SRQ-HRN-116, SRQ-HRN-117)
+
+### fixed
+
+- support --version and -V in the rizzler CLI (SRQ-HRN-093)
+
 ## 0.2.1 - 2026-12-22
 
 ### Fixed
