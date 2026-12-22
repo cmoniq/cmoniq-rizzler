@@ -73,6 +73,17 @@ test("the command line writes nothing when the update is a dry run", () => {
   })
 })
 
+test("the update as a dry run says what it would write and not what it wrote", () => {
+  withIdes(() => {
+    const io = collector()
+    assert.equal(runRizzler(["update", "--dry-run"], io.io), 0)
+    const report = io.out.join("\n")
+    assert.match(report, /the skills of the rizzler: 2 to write, 0 in step, 0 kept, 0 to remove\./)
+    assert.match(report, /would write: .*write-rizzdeck\/SKILL\.md/)
+    assert.doesNotMatch(report, /^\s*written: /m)
+  })
+})
+
 test("the command line refuses a path of a rizzdeck that the update does not take", () => {
   const io = collector()
   assert.equal(runRizzler(["update", "some/deck"], io.io), 2)

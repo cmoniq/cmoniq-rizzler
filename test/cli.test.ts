@@ -278,6 +278,24 @@ test("the command line keeps the record of the files it wrote in the registry of
   }
 })
 
+test("the command line writes nothing when the install is a dry run and says what it would write", () => {
+  const folder = mkdtempSync(join(tmpdir(), "rizzler-cli-"))
+  try {
+    withRegistry(() => {
+      const target = join(folder, "skills")
+      const io = collector()
+      assert.equal(runRizzler(["install", DECK, "--target", target, "--dry-run"], io.io), 0)
+      const report = io.out.join("\n")
+      assert.match(report, /the skills of the deck .*: 1 to write, 0 in step, 0 kept, 0 to remove\./)
+      assert.match(report, /would write: .*use-tracehound\/SKILL\.md/)
+      assert.doesNotMatch(report, /^\s*written: /m)
+      assert.equal(existsSync(join(target, "use-tracehound", "SKILL.md")), false)
+    })
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+})
+
 test("the command line refuses the install without a target", () => {
   const io = collector()
   assert.equal(runRizzler(["install", DECK], io.io), 2)

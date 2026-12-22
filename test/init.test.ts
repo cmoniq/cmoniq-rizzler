@@ -80,6 +80,54 @@ test("rizzler init without --yes previews without writing skills or registry", (
   assert.equal(registryOf(env).tools["rizzler"], undefined)
 })
 
+test("rizzler init without --yes says what it would do and not what it wrote", () => {
+  const { env } = machine()
+
+  const result = run(env, "init")
+
+  // The preview names the files it would write; a report that names them as written lies.
+  assert.match(result.out, /the skills of the rizzler: 2 to write, 0 in step, 0 kept, 0 to remove\./)
+  assert.match(result.out, /would write: .*write-rizzdeck\/SKILL\.md/)
+  assert.doesNotMatch(result.out, /^\s*written: /m)
+  assert.match(result.out, /preview only \(no files changed\) — run: rizzler init --yes/)
+})
+
+test("rizzler init without --yes names the way out in the report as JSON", () => {
+  const { env } = machine()
+
+  const result = run(env, "init", "--json")
+
+  assert.equal(result.status, 1, result.out)
+  const report = JSON.parse(result.out) as {
+    command: string
+    ok: boolean
+    applied: boolean
+    dryRun: boolean
+    nextStep: string
+  }
+  assert.equal(report.command, "init")
+  assert.equal(report.ok, false)
+  assert.equal(report.applied, false)
+  assert.equal(report.dryRun, true)
+  assert.equal(report.nextStep, "rizzler init --yes")
+})
+
+test("rizzler init --yes reports that it applied the change", () => {
+  const { env } = machine()
+
+  const result = run(env, "init", "--yes", "--json")
+
+  assert.equal(result.status, 0, result.out)
+  const report = JSON.parse(result.out) as {
+    applied: boolean
+    dryRun: boolean
+    nextStep?: string
+  }
+  assert.equal(report.applied, true)
+  assert.equal(report.dryRun, false)
+  assert.equal(report.nextStep, undefined)
+})
+
 test("rizzler init --yes writes the skill of the rizzler into the skill folders of the IDEs", () => {
   const { env } = machine()
 
@@ -103,7 +151,7 @@ test("rizzler init --yes adds rizzler to the list of the Cmoniq tools", () => {
   assert.deepEqual(entry["nativeSkills"], [claudeSkill(env), openCodeSkill(env)].sort())
 })
 
-test("rizzler init writes the rizzplay into the store of rizzstructions where rizzstructions delivers", () => {
+test("rizzler init --yes writes the rizzplay into the store of rizzstructions where rizzstructions delivers", () => {
   const { env, config } = machine()
   // The machine knows rizzstructions and rizzler, and the plugin of the interface - and with it
   // rizzstructions - is in OpenCode: rizzstructions delivers the skills of the tool.
@@ -174,7 +222,7 @@ test("the init of the rizzler refuses a package that holds no rizzdeck", async (
       (error: unknown) => {
         assert.ok(error instanceof Error, "the refusal is not an error")
         assert.match(error.message, /^ERROR: the package of the rizzler holds no rizzdeck:/)
-        assert.match(error.message, /rizzler init <deck>/)
+        assert.match(error.message, /rizzler init <deck> --yes/)
         return true
       },
     )

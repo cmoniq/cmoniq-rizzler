@@ -59,7 +59,7 @@ export function updateRizzler(input: RizzlerUpdateInput = {}): RizzlerUpdateRepo
     throw new Error(
       [
         "ERROR: the package of the rizzler holds no rizzdeck: there are no skills to update.",
-        "  Name the folder of a rizzdeck that is there:  rizzler init <deck>",
+        "  Name the folder of a rizzdeck that is there:  rizzler init <deck> --yes",
       ].join("\n"),
     )
   }

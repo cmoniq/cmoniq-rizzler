@@ -14,6 +14,7 @@ import {
   type ParsedArgs,
   type RizzlerIo,
 } from "../commands.js"
+import { skillsReport } from "../skills-report.js"
 import { refuse } from "../usage.js"
 import { doctorRizzler, type RizzlerDoctorReport } from "./doctor.js"
 import { uninstallRizzler } from "./uninstall.js"
@@ -52,12 +53,18 @@ export function updateCommand(parsed: ParsedArgs, io: RizzlerIo): number {
     io.out(`${JSON.stringify({ command: "update", ...report }, null, 2)}\n`)
   } else {
     io.out(
-      `the skills of the ${report.tool}: ${report.written.length} written, ${report.unchanged.length} in step, ` +
-        `${report.kept.length} kept, ${report.removed.length} removed.\n`,
+      skillsReport(
+        `the skills of the ${report.tool}`,
+        report.written,
+        report.unchanged.length,
+        report.kept.length,
+        report.removed,
+        dryRun,
+      ),
     )
-    for (const path of report.written) io.out(`  written: ${path}\n`)
-    for (const path of report.removed) io.out(`  removed: ${path}\n`)
-    for (const path of report.rizzplays) io.out(`  rizzplay: ${path}\n`)
+    for (const path of report.rizzplays) {
+      io.out(`  ${dryRun ? "would write rizzplay" : "rizzplay"}: ${path}\n`)
+    }
   }
   return EXIT_OK
 }
@@ -112,8 +119,11 @@ export function uninstallCommand(parsed: ParsedArgs, io: RizzlerIo): number {
   if (parsed.switches.has("json")) {
     io.out(`${JSON.stringify({ command: "uninstall", ...report, registry }, null, 2)}\n`)
   } else {
-    io.out(`the uninstall of the ${report.tool}: ${report.removed.length} removed, ${report.absent.length} were not there.\n`)
-    for (const path of report.removed) io.out(`  removed: ${path}\n`)
+    io.out(
+      `the uninstall of the ${report.tool}: ${report.removed.length} ${dryRun ? "to remove" : "removed"}, ` +
+        `${report.absent.length} were not there.\n`,
+    )
+    for (const path of report.removed) io.out(`  ${dryRun ? "would remove" : "removed"}: ${path}\n`)
     io.out(
       dryRun
         ? `the ${report.tool} would leave the list of the Cmoniq tools: ${registry}\n`

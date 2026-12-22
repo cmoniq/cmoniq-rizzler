@@ -223,7 +223,7 @@ test("the push of a tool without a rizzdeck is a refusal", async () => {
   assert.match(message, /^REFUSED: the rizzplay of the tool "demo" was not pushed\.$/m)
   assert.match(message, /the entry of the tool "demo" in .*cmoniq-tools\.json names no rizzdeck\./)
   assert.match(message, /Fix: install the deck of the tool, so that the entry of the tool names its rizzdeck:/)
-  assert.match(message, /rizzler init <deck>/)
+  assert.match(message, /rizzler init <deck> --yes/)
 })
 
 test("the push of a tool that the registry does not hold is a refusal", async () => {
@@ -236,7 +236,7 @@ test("the push of a tool that the registry does not hold is a refusal", async ()
   // The cause is the registry that was looked up, not a tool without a rizzdeck.
   assert.match(message, /the registry .*cmoniq-tools\.json holds no tool "demo"\./)
   assert.match(message, /Fix: install the deck of the tool/)
-  assert.match(message, /rizzler init <deck>/)
+  assert.match(message, /rizzler init <deck> --yes/)
 })
 
 test("the push of a tool with a config file that is not there is a refusal", async () => {

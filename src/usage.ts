@@ -18,6 +18,7 @@ export const RIZZLER_USAGE = [
   "  check-tool Check the installed skills of a tool against its deck, for every IDE",
   "  remove     Remove the installed skills of a rizzdeck",
   "  init       Install the skills of the rizzdeck of the rizzler into the IDEs of the machine",
+  "            (without --yes it previews the change and writes nothing)",
   "  update     Update the skills of the rizzdeck of the rizzler in the IDEs of the machine",
   "  doctor     Check that the machine is in step with the rizzler that is installed on it",
   "  uninstall  Remove the skills of the rizzdeck of the rizzler from the IDEs of the machine",
@@ -64,8 +65,8 @@ export const RIZZLER_USAGE = [
   "  --dry-run                 Write nothing and say what would happen",
   "  --json                    The result as JSON on stdout",
   "",
-  "The exit code is 0 when the command did what it was asked, 1 when it could not, and 2 when",
-  "the command line was used wrongly.",
+  "The exit code is 0 when the command did what it was asked, 1 when it could not - and when the",
+  "init ran without --yes - and 2 when the command line was used wrongly.",
 ].join("\n")
 
 /**

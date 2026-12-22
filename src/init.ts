@@ -66,7 +66,7 @@ export function initRizzler(input: RizzlerInitInput): ToolInstallReport {
     throw new Error(
       [
         `ERROR: the package of the rizzler holds no rizzdeck: the search from ${MODULE_FOLDER} up to ${DECK_SEARCH_DEPTH} folders above it found no ${DECK_FOLDER_NAME}/${RIZZDECK_FILE_NAME}.`,
-        `  Name the folder of a rizzdeck that is there:  rizzler init <deck>`,
+        `  Name the folder of a rizzdeck that is there:  rizzler init <deck> --yes`,
       ].join("\n"),
     )
   }

@@ -16,6 +16,7 @@ import { resolveRizzdeckContext, type RizzdeckContextOptions } from "./context.j
 import { findDeckFolderOfPackage, initRizzler } from "./init.js"
 import { DECK_FOLDER_NAME, loadRizzdeck } from "./load-rizzdeck.js"
 import { checkDeckSkills, installDeckSkills, removeDeckSkills, type SkillTarget } from "./skill-install.js"
+import { skillsReport } from "./skills-report.js"
 import { checkToolSkills, type ToolCheckReport } from "./tool-check.js"
 import { nativeSkillsOf } from "./tool-record.js"
 import { refuse } from "./usage.js"
@@ -194,9 +195,16 @@ export function installCommand(parsed: ParsedArgs, io: RizzlerIo): number {
   if (parsed.switches.has("json")) {
     io.out(`${JSON.stringify({ command: "install", ...report }, null, 2)}\n`)
   } else {
-    io.out(`the skills of the deck ${deck.source}: ${report.written.length} written, ${report.unchanged.length} in step, ${report.kept.length} kept, ${report.removed.length} removed.\n`)
-    for (const path of report.written) io.out(`  written: ${path}\n`)
-    for (const path of report.removed) io.out(`  removed: ${path}\n`)
+    io.out(
+      skillsReport(
+        `the skills of the deck ${deck.source}`,
+        report.written,
+        report.unchanged.length,
+        report.kept.length,
+        report.removed,
+        dryRun,
+      ),
+    )
   }
   return EXIT_OK
 }
@@ -313,8 +321,11 @@ export function removeCommand(parsed: ParsedArgs, io: RizzlerIo): number {
   if (parsed.switches.has("json")) {
     io.out(`${JSON.stringify({ command: "remove", ...report }, null, 2)}\n`)
   } else {
-    io.out(`the skills of the deck ${deck.source}: ${report.removed.length} removed, ${report.absent.length} were not there.\n`)
-    for (const path of report.removed) io.out(`  removed: ${path}\n`)
+    io.out(
+      `the skills of the deck ${deck.source}: ${report.removed.length} ${dryRun ? "to remove" : "removed"}, ` +
+        `${report.absent.length} were not there.\n`,
+    )
+    for (const path of report.removed) io.out(`  ${dryRun ? "would remove" : "removed"}: ${path}\n`)
   }
   return EXIT_OK
 }
@@ -349,18 +360,24 @@ export function initCommand(parsed: ParsedArgs, io: RizzlerIo): number {
     )
   } else {
     io.out(
-      `the skills of the ${report.tool}: ${report.written.length} written, ${report.unchanged.length} in step, ` +
-        `${report.kept.length} kept, ${report.removed.length} removed.\n`,
+      skillsReport(
+        `the skills of the ${report.tool}`,
+        report.written,
+        report.unchanged.length,
+        report.kept.length,
+        report.removed,
+        dryRun,
+      ),
     )
-    for (const path of report.written) io.out(`  written: ${path}\n`)
-    for (const path of report.removed) io.out(`  removed: ${path}\n`)
-    for (const path of report.rizzplays) io.out(`  rizzplay: ${path}\n`)
+    for (const path of report.rizzplays) {
+      io.out(`  ${dryRun ? "would write rizzplay" : "rizzplay"}: ${path}\n`)
+    }
     io.out(
       dryRun
         ? `the ${report.tool} would be in the list of the Cmoniq tools: ${registry}\n`
         : `the ${report.tool} is in the list of the Cmoniq tools: ${registry}\n`,
     )
-    if (!yes && !explicitDryRun) {
+    if (dryRun) {
       io.out(`preview only (no files changed) — run: ${nextStep}\n`)
     }
   }

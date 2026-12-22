@@ -55,7 +55,7 @@ export type PushRizzplayFunction = (
 const PUSH_CALL_FIELDS = ["entry", "push", "tool", "dry_run", "file_count", "written_count"] as const
 
 /** The command that installs the deck of a tool and registers the tool in the registry of the tools. */
-const INIT_COMMAND = "rizzler init <deck>"
+const INIT_COMMAND = "rizzler init <deck> --yes"
 
 /** The command that shows the rizzplays of the tools of the machine. */
 const RIZZPLAYS_LIST_COMMAND = "rizzstructions rizzplays list"

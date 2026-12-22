@@ -100,7 +100,8 @@ rizzler uninstall [--dry-run] [--json]
 
 - `compile --check` exits `1` on drift and prints the exact command to regenerate each file.
 - `init`, `update`, `doctor`, and `uninstall` manage `rizzler`'s own bundled `write-rizzdeck` skill and registry entry.
-- Exit codes: `0` succeeded, `1` validation/drift failure, `2` usage error.
+- `init` writes nothing without `--yes`: it previews the change, says what it would write, and names the command that applies it.
+- Exit codes: `0` succeeded, `1` validation/drift failure or an `init` that ran without `--yes`, `2` usage error.
 
 <!-- generated: public-kit.readme-footer -->
 ## Documentation

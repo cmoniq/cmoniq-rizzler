@@ -16,6 +16,6 @@ Single-source rizzdeck compiler turning `rizzdeck/` sources into native IDE `SKI
 - `rizzler validate <deck> --json`: Validate a rizzdeck and report every schema or slice problem.
 - `rizzler compile <deck> --check --json`: Verify compiled skills and rizzplay match the deck without writing files.
 - `rizzler check-tool <tool> --json`: Check a tool's installed skills and rizzplays across every IDE.
-- `rizzler init --json`: Install rizzler's bundled `write-rizzdeck` skill and register rizzler.
+- `rizzler init --yes --json`: Install rizzler's bundled `write-rizzdeck` skill and register rizzler; without `--yes` the init previews the change, writes nothing and names the command that applies it.
 - `rizzler doctor --json`: Verify rizzler's installed skills and registry entry are in step.
 - `rizzler uninstall --json`: Remove rizzler's installed skills, rizzplay, and registry entry.

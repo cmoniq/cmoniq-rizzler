@@ -98,6 +98,21 @@ test("the command line writes nothing when the uninstall is a dry run", () => {
   })
 })
 
+test("the uninstall as a dry run says what it would remove and not what it removed", () => {
+  withIdes((env) => {
+    const init = collector()
+    assert.equal(runRizzler(["init", "--yes"], init.io), 0)
+
+    const io = collector()
+    assert.equal(runRizzler(["uninstall", "--dry-run"], io.io), 0)
+    const report = io.out.join("\n")
+    assert.match(report, /the uninstall of the rizzler: 2 to remove, 0 were not there\./)
+    assert.match(report, /would remove: .*write-rizzdeck\/SKILL\.md/)
+    assert.doesNotMatch(report, /^\s*removed: /m)
+    assert.ok(existsSync(skillFile(env)), io.out.join("\n"))
+  })
+})
+
 test("the command line refuses a path of a rizzdeck that the uninstall does not take", () => {
   const io = collector()
   assert.equal(runRizzler(["uninstall", "some/deck"], io.io), 2)
