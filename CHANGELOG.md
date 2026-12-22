@@ -2,6 +2,17 @@
 
 All notable changes to `@cmoniq/cmoniq-rizzler` are documented in this file.
 
+## 0.2.3 - 2026-12-22
+
+### Changed
+
+- Require `--yes` in `rizzler init` before mutating files, keeping bare `rizzler init` non-destructive by default.
+- Relicense `@cmoniq/cmoniq-rizzler` from FSL-1.1-ALv2 to Apache-2.0, update package `homepage` to `https://cmoniq.eu/#tools`, add thin GitHub Actions CI workflow and live npm/CI badges, and require `@cmoniq/cmoniq-config` `^0.4.0` and `@cmoniq/cmoniq-ide-adapter` `^0.7.0`.
+
+### Documentation
+
+- Document the `--yes` flag on `rizzler init` in `README.md`, `llms.txt`, and bundled skill docs.
+
 ## 0.2.2 - 2026-12-22
 
 ### changed
