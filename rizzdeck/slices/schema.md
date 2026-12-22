@@ -30,7 +30,7 @@ and the `sections` that carry its text:
   "id": "use-demo",
   "title": "Using the demo tool",
   "description": { "base": "What the skill is for, in one sentence." },
-  "license": "FSL-1.1-ALv2",
+  "license": "Apache-2.0",
   "sections": [
     {
       "id": "the-commands",

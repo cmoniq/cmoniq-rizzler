@@ -1,7 +1,7 @@
 ---
 name: "write-rizzdeck"
 description: "Write the rizzdeck of a Cmoniq tool: the schema of the deck, the conditions that ask the machine, the slices that are written once and used many times, the rizzplay forms that rizzstructions delivers, and the compile and the check that keep the deck and the files of the tool in step."
-license: "FSL-1.1-ALv2"
+license: "Apache-2.0"
 ---
 
 # Writing a rizzdeck
@@ -40,7 +40,7 @@ and the `sections` that carry its text:
   "id": "use-demo",
   "title": "Using the demo tool",
   "description": { "base": "What the skill is for, in one sentence." },
-  "license": "FSL-1.1-ALv2",
+  "license": "Apache-2.0",
   "sections": [
     {
       "id": "the-commands",
