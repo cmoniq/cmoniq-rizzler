@@ -2,6 +2,12 @@
 
 All notable changes to `@cmoniq/cmoniq-rizzler` are documented in this file.
 
+## 0.2.5 - 2026-12-23
+
+### Fixed
+
+- Canonicalize symlinked skill directories consistently across `install`, `sync`, and `check`.
+
 ## 0.2.4 - 2026-12-22
 
 ### Added
