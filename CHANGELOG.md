@@ -12,6 +12,14 @@ All notable changes to `@cmoniq/cmoniq-rizzler` are documented in this file.
 
 - Update `@cmoniq/cmoniq-logging` dependency range to `^0.6.0`.
 
+### Fixed
+
+- Ensure refusal recovery commands include `--yes` when applying `rizzler init`, and report planned actions (`would write`, `would remove`) clearly during non-writing `--dry-run` / preview runs across `init`, `update`, and `uninstall`.
+
+### Documentation
+
+- Document `rizzler init --yes` preview behavior and exit code `1` for preview-only runs in `README.md`, `llms.txt`, and CLI usage output.
+
 ## 0.2.3 - 2026-12-22
 
 ### Changed
