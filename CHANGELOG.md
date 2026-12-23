@@ -2,6 +2,12 @@
 
 All notable changes to `@cmoniq/cmoniq-rizzler` are documented in this file.
 
+## 0.2.6 - 2026-12-23
+
+### Changed
+
+- Update `@cmoniq/cmoniq-config` (`^0.5.0`), `@cmoniq/cmoniq-logging` (`^0.7.0`), and `@cmoniq/cmoniq-ide-adapter` (`^0.8.0`) dependency ranges.
+
 ## 0.2.5 - 2026-12-23
 
 ### Fixed
