@@ -24,7 +24,7 @@ import { compileStandaloneSkills } from "./compile-standalone-skills.js"
 import { resolveRizzdeckConfig, type RizzdeckContext } from "./context.js"
 import { loadRizzdeck } from "./load-rizzdeck.js"
 import { readStoredRizzplay, reducedTools, rizzplayInputHashOf, rizzplayPath, type RizzplaySurface } from "./rizzplay-store.js"
-import { isInside, readText } from "./skill-files.js"
+import { canonicalizePath, isInside, readText } from "./skill-files.js"
 import { sessionSurface } from "./session-surface.js"
 import { rizzdeckUsesTargetSurface } from "./target-surface.js"
 import { configFilesOf, deckOf, nativeSkillsOf, rizzstructionsDelivers } from "./tool-record.js"
@@ -201,9 +201,15 @@ export function checkToolSkills(input: ToolCheckInput): ToolCheckReport {
     if (delivered) {
       // Rizzstructions delivers the skills of the tool to this IDE: the skill folder holds no
       // skill file of the tool, and the rizzplay of the tool belongs in the store.
-      const leftOver = [...new Set([...skillFilePathsOf(deck, skillsDir), ...recordedHere])].filter((path) =>
-        existsSync(path),
-      )
+      const seenLeftOver = new Set<string>()
+      const leftOver: string[] = []
+      for (const path of [...skillFilePathsOf(deck, skillsDir), ...recordedHere]) {
+        if (!existsSync(path)) continue
+        const canon = canonicalizePath(path)
+        if (seenLeftOver.has(canon)) continue
+        seenLeftOver.add(canon)
+        leftOver.push(path)
+      }
       const rizzplays = surfaces
         .map((surface) => rizzplayDrift(env, input.tool, surface, deck, config, rizzplayTools, hash))
         .filter((drift): drift is RizzplayDrift => drift !== undefined)
@@ -228,8 +234,8 @@ export function checkToolSkills(input: ToolCheckInput): ToolCheckReport {
       if (text === undefined) missing.push(file.path)
       else if (text !== file.content) outdated.push(file.path)
     }
-    const plannedPaths = new Set(planned.map((file) => file.path))
-    const stale = recordedHere.filter((path) => !plannedPaths.has(path) && existsSync(path))
+    const plannedCanonical = new Set(planned.map((file) => canonicalizePath(file.path)))
+    const stale = recordedHere.filter((path) => !plannedCanonical.has(canonicalizePath(path)) && existsSync(path))
     reports.push({ ide, delivered: false, skillsDir, missing, outdated, stale, leftOver: [], rizzplays: [] })
   }
 

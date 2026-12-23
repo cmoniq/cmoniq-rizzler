@@ -6,19 +6,37 @@
  * tool use them, so that both handle the files of a skill the same way.
  */
 import { existsSync, readFileSync, readdirSync, realpathSync, rmSync } from "node:fs"
-import { basename, dirname, sep } from "node:path"
+import { basename, dirname, join, resolve, sep } from "node:path"
 import { AGENTIC_IDES, skillAreaDir, type AgenticIde } from "@cmoniq/cmoniq-ide-adapter"
 
 /** The name of the file a skill lives in. */
 const SKILL_FILE_NAME = "SKILL.md"
 
-/** The path as the disk knows it, or the path itself when nothing is there. */
-function resolved(path: string): string {
-  try {
-    return realpathSync(path)
-  } catch {
-    return path
+/**
+ * Canonicalize a path by resolving symlinks through its nearest existing ancestor.
+ *
+ * Walking up to the nearest existing ancestor ensures a recorded skill path whose file or skill
+ * folder was already deleted still canonicalizes through an existing symlinked IDE config folder.
+ */
+export function canonicalizePath(rawPath: string): string {
+  if (!rawPath) return rawPath
+  let current = resolve(rawPath)
+  const missingSegments: string[] = []
+  while (!existsSync(current)) {
+    const parent = dirname(current)
+    if (parent === current) break
+    missingSegments.push(basename(current))
+    current = parent
   }
+  let base = current
+  if (existsSync(current)) {
+    try {
+      base = realpathSync(current)
+    } catch {
+      base = current
+    }
+  }
+  return missingSegments.length === 0 ? base : join(base, ...missingSegments.reverse())
 }
 
 /**
@@ -29,8 +47,8 @@ function resolved(path: string): string {
  */
 export function ideOfSkillFile(path: string, env: NodeJS.ProcessEnv = process.env): AgenticIde | undefined {
   if (basename(path) !== SKILL_FILE_NAME) return undefined
-  const folder = dirname(dirname(resolved(path)))
-  return AGENTIC_IDES.find((ide) => resolved(skillAreaDir(ide, env)) === folder)
+  const folder = dirname(dirname(canonicalizePath(path)))
+  return AGENTIC_IDES.find((ide) => canonicalizePath(skillAreaDir(ide, env)) === folder)
 }
 
 /** What the removal of the skill files of a tool did. */
@@ -70,9 +88,14 @@ export function readText(path: string): string | undefined {
   return existsSync(path) ? readFileSync(path, "utf8") : undefined
 }
 
-/** Whether a path lies in a folder. */
+/** Whether a path lies in a folder, resolving symlinks on both sides. */
 export function isInside(path: string, folder: string): boolean {
-  return path === folder || path.startsWith(folder.endsWith(sep) ? folder : `${folder}${sep}`)
+  const canonPath = canonicalizePath(path)
+  const canonFolder = canonicalizePath(folder)
+  return (
+    canonPath === canonFolder ||
+    canonPath.startsWith(canonFolder.endsWith(sep) ? canonFolder : `${canonFolder}${sep}`)
+  )
 }
 
 /**

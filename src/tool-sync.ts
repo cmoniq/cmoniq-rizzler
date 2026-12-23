@@ -26,7 +26,7 @@ import { detectInstalledIdes, skillAreaDir, type AgenticIde } from "@cmoniq/cmon
 import { compileStandaloneSkills } from "./compile-standalone-skills.js"
 import { resolveRizzdeckConfig, type RizzdeckContext } from "./context.js"
 import { loadRizzdeck } from "./load-rizzdeck.js"
-import { isInside, readText, removeSkillFiles } from "./skill-files.js"
+import { canonicalizePath, isInside, readText, removeSkillFiles } from "./skill-files.js"
 import { pushRizzplaysOfTool, rizzplayInputHashOf } from "./rizzplay-store.js"
 import { sessionSurface } from "./session-surface.js"
 import {
@@ -100,7 +100,6 @@ export interface ToolSyncReport {
   readonly dryRun: boolean
 }
 
-/** The text of a file, or nothing when the file is not there. */
 /**
  * Fill the skills of a tool into the IDEs of the machine and keep the record in step.
  *
@@ -201,17 +200,31 @@ export function syncToolSkills(input: ToolSyncInput): ToolSyncReport {
     }))
     compiled = true
 
+    const recordedByCanonical = new Map<string, string[]>()
+    for (const path of recordedHere) {
+      const canon = canonicalizePath(path)
+      const aliases = recordedByCanonical.get(canon)
+      if (aliases) aliases.push(path)
+      else recordedByCanonical.set(canon, [path])
+    }
+
     const writtenHere: string[] = []
     const unchangedHere: string[] = []
     const keptHere: string[] = []
     for (const file of planned) {
       const current = readText(file.path)
+      const matchedAliases = recordedByCanonical.get(canonicalizePath(file.path)) ?? []
+      const isRecorded = matchedAliases.length > 0
       if (current === file.content) {
-        if (recordedHere.includes(file.path)) unchangedHere.push(file.path)
-        else keptHere.push(file.path)
+        if (isRecorded) {
+          for (const alias of matchedAliases) if (alias !== file.path) owned.delete(alias)
+          unchangedHere.push(file.path)
+        } else {
+          keptHere.push(file.path)
+        }
         continue
       }
-      if (current !== undefined && !recordedHere.includes(file.path)) {
+      if (current !== undefined && !isRecorded) {
         // The file is there and rizzler did not write it: it belongs to the developer.
         keptHere.push(file.path)
         continue
@@ -220,11 +233,12 @@ export function syncToolSkills(input: ToolSyncInput): ToolSyncReport {
         mkdirSync(dirname(file.path), { recursive: true })
         writeFileSync(file.path, file.content, "utf8")
       }
+      for (const alias of matchedAliases) if (alias !== file.path) owned.delete(alias)
       writtenHere.push(file.path)
     }
 
-    const plannedPaths = new Set(planned.map((file) => file.path))
-    const stale = recordedHere.filter((path) => !plannedPaths.has(path))
+    const plannedCanonical = new Set(planned.map((file) => canonicalizePath(file.path)))
+    const stale = recordedHere.filter((path) => !plannedCanonical.has(canonicalizePath(path)))
     const removedHere = removeSkillFiles(stale, dryRun)
     for (const path of removedHere) owned.delete(path)
 

@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:
 import { dirname, join } from "node:path"
 import { compileStandaloneSkills } from "./compile-standalone-skills.js"
 import type { RizzdeckContext } from "./context.js"
-import { isInside, readText } from "./skill-files.js"
+import { canonicalizePath, isInside, readText } from "./skill-files.js"
 import type { Rizzdeck } from "./types.js"
 
 /** One place where the skills of a deck are installed: the skill folder of an IDE. */
@@ -133,12 +133,12 @@ function staleFiles(
   targets: readonly SkillTarget[],
   planned: readonly PlannedSkillFile[],
 ): string[] {
-  const compiled = new Set(planned.map((file) => file.path))
+  const compiledCanonical = new Set(planned.map((file) => canonicalizePath(file.path)))
   const stale: string[] = []
   for (const target of targets) {
     for (const path of recorded) {
       if (!isInside(path, target.dir)) continue
-      if (compiled.has(path)) continue
+      if (compiledCanonical.has(canonicalizePath(path))) continue
       if (existsSync(path)) stale.push(path)
     }
   }
@@ -156,13 +156,14 @@ function staleFiles(
 export function installDeckSkills(input: SkillInstallInput): SkillInstallReport {
   const planned = planSkillFiles(input.deck, input.context, input.targets)
   const recorded = input.recorded ?? []
+  const recordedCanonical = new Set(recorded.map(canonicalizePath))
   const written: string[] = []
   const unchanged: string[] = []
   const kept: string[] = []
 
   for (const file of planned) {
     const current = readText(file.path)
-    const isRecorded = recorded.includes(file.path)
+    const isRecorded = recordedCanonical.has(canonicalizePath(file.path))
     if (current === file.content) {
       if (isRecorded) unchanged.push(file.path)
       else kept.push(file.path)
@@ -200,12 +201,13 @@ export function installDeckSkills(input: SkillInstallInput): SkillInstallReport 
 export function checkDeckSkills(input: SkillInstallInput): SkillCheckReport {
   const planned = planSkillFiles(input.deck, input.context, input.targets)
   const recorded = input.recorded ?? []
+  const recordedCanonical = new Set(recorded.map(canonicalizePath))
   const missing: string[] = []
   const outdated: string[] = []
   for (const file of planned) {
     const text = readText(file.path)
     if (text === undefined) missing.push(file.path)
-    else if (text !== file.content && recorded.includes(file.path)) outdated.push(file.path)
+    else if (text !== file.content && recordedCanonical.has(canonicalizePath(file.path))) outdated.push(file.path)
   }
   const stale = staleFiles(recorded, input.targets, planned)
   return {

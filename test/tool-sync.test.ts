@@ -4,7 +4,7 @@
  * Every test runs on a machine of its own: a temp home, a temp config, a temp registry of the
  * tools and a temp store of the rizzplays. The deck of the tests is written into the temp folder.
  */
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { test } from "node:test"
@@ -278,4 +278,58 @@ test("a command without a change writes nothing", () => {
   assert.equal(statSync(registryFile).mtimeMs, before.registry)
   // The cost of the command is no compile: the deck of the tool was not compiled again.
   assert.equal(report.compiled, false)
+})
+
+test("standalone syncToolSkills reconciles symlink-recorded active skills, removes stale ones, and preserves developer skills", () => {
+  const { env: baseEnv, dir } = machine()
+  try {
+    const deckFolder = join(dir, "demo-deck")
+    writeDeck(deckFolder, "demo")
+    const realOpenCode = join(dir, "repo-opencode")
+    mkdirSync(join(realOpenCode, "plugins"), { recursive: true })
+    mkdirSync(join(realOpenCode, "skills"), { recursive: true })
+    const linkOpenCode = join(baseEnv["XDG_CONFIG_HOME"]!, "opencode")
+    symlinkSync(realOpenCode, linkOpenCode, "dir")
+    const env: NodeJS.ProcessEnv = { ...baseEnv, OPENCODE_CONFIG_DIR: realOpenCode }
+    const symlinkSkillsDir = join(linkOpenCode, "skills")
+    const realSkillsDir = skillAreaDir("opencode", env)
+    assert.notEqual(symlinkSkillsDir, realSkillsDir)
+
+    const activeViaSymlink = join(symlinkSkillsDir, "use-demo", "SKILL.md")
+    const retiredViaSymlink = join(symlinkSkillsDir, "retired-skill", "SKILL.md")
+    const devCollision = join(realSkillsDir, "use-demo-notes", "SKILL.md")
+    mkdirSync(dirname(activeViaSymlink), { recursive: true })
+    mkdirSync(dirname(retiredViaSymlink), { recursive: true })
+    mkdirSync(dirname(devCollision), { recursive: true })
+    writeFileSync(activeViaSymlink, "# outdated generated skill\n", "utf8")
+    writeFileSync(retiredViaSymlink, "# retired generated skill\n", "utf8")
+    writeFileSync(devCollision, "# Developer-owned use-demo-notes\n", "utf8")
+
+    writeRegistry(env, {
+      demo: {
+        governedBy: "self",
+        rizzdeck: deckFolder,
+        nativeSkills: [activeViaSymlink, retiredViaSymlink],
+      },
+    })
+
+    const report = syncToolSkills({ tool: "demo", env })
+
+    assert.equal(report.compiled, true)
+    assert.ok(readFileSync(join(realSkillsDir, "use-demo", "SKILL.md"), "utf8").includes("The demo tool."))
+    assert.equal(existsSync(retiredViaSymlink), false, "retired symlink-recorded skill must be removed")
+    assert.equal(readFileSync(devCollision, "utf8"), "# Developer-owned use-demo-notes\n")
+    assert.ok(report.kept.includes(devCollision))
+
+    const nativeSkills = (readRegistry(env).tools["demo"]!["nativeSkills"] as string[]).slice().sort()
+    assert.deepEqual(
+      nativeSkills,
+      [
+        join(realSkillsDir, "use-demo", "SKILL.md"),
+        join(realSkillsDir, "use-demo-feature", "SKILL.md"),
+      ].sort(),
+    )
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
