@@ -203,3 +203,66 @@ test("every problem of a deck is named in one refusal", () => {
     },
   )
 })
+
+/** A deck with one conditional instruction whose trigger is the given one. */
+function deckWithTrigger(trigger: Record<string, unknown>): Rizzdeck {
+  const document = baseDeck()
+  document["conditionalInstructions"] = [
+    {
+      id: "closed-task",
+      label: "The closed task",
+      on: "tool.after",
+      priority: "normal",
+      trigger,
+      forms: { fullFile: "files/closed-task.md", brief: "The close was refused.", nudge: "Confirm it." },
+    },
+  ]
+  return deckOf(document, {
+    "slices/commands.md": "nothing to run",
+    "files/closed-task.md": "The close of the task was refused.",
+  })
+}
+
+test("a trigger whose alternative names no predicate is refused: it would answer to every moment", () => {
+  const deck = deckWithTrigger({
+    when: { tools: ["rattorney_close_task"] },
+    any: [{}],
+    followUpAction: "Confirm the delivery, then close the task.",
+  })
+
+  assert.throws(
+    () => validateRizzdeck(deck),
+    (error: Error) => {
+      assert.match(error.message, /the condition of the trigger of the conditional instruction at 0 \(alternative 0\) names no predicate/)
+      assert.match(error.message, /Name at least one predicate/)
+      return true
+    },
+  )
+})
+
+test("a trigger that names a predicate the work does not know is refused", () => {
+  const deck = deckWithTrigger({
+    when: { commandMatches: "rattorney task close" },
+    any: [{ commandMatch: "rattorney task close" }],
+    followUpAction: "Confirm the delivery, then close the task.",
+  })
+
+  assert.throws(
+    () => validateRizzdeck(deck),
+    (error: Error) => {
+      assert.match(error.message, /names commandMatch, which is no predicate of the work/)
+      assert.match(error.message, /The predicates of a condition on the work: tools, pathContains, commandMatches, outputMatches, promptMatches, contractPhases/)
+      return true
+    },
+  )
+})
+
+test("a trigger of a deck with alternatives holds together", () => {
+  const deck = deckWithTrigger({
+    when: { tools: ["rattorney_close_task"], outputMatches: "Complete delivery" },
+    any: [{ commandMatches: "rattorney[ \\t]+task[ \\t]+close", outputMatches: "Complete delivery" }],
+    followUpAction: "Confirm the delivery, then close the task.",
+  })
+
+  validateRizzdeck(deck)
+})

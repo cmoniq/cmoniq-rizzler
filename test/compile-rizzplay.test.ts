@@ -110,6 +110,38 @@ test("a trigger on the output of a command travels into the rizzplay", () => {
   assert.deepEqual(skill?.triggers, [{ tools: ["rattorney"], outputMatches: "split base branch" }])
 })
 
+test("the alternative conditions of the trigger of an instruction travel into the rizzplay", () => {
+  const deck = loadRizzdeck(fixtureFolder("rattorney-deck"))
+  const withAlternatives: Rizzdeck = {
+    ...deck,
+    files: { ...deck.files, "files/closed-task.md": "The close of the task was refused." },
+    conditionalInstructions: [
+      {
+        id: "closed-task",
+        label: "The closed task",
+        on: ["tool.after"],
+        priority: "high",
+        trigger: {
+          when: { tools: ["rattorney_close_task"], outputMatches: "Complete delivery" },
+          any: [{ commandMatches: "rattorney[ \\t]+task[ \\t]+close", outputMatches: "Complete delivery" }],
+          followUpAction: "Confirm the delivery, then close the task.",
+        },
+        forms: { fullFile: "files/closed-task.md", brief: "The close was refused.", nudge: "Confirm the delivery." },
+      },
+    ],
+  }
+
+  const instruction = compileRizzplay(withAlternatives, LOCAL).conditionalInstructions[0]
+
+  assert.deepEqual(instruction?.trigger?.when, {
+    tools: ["rattorney_close_task"],
+    outputMatches: "Complete delivery",
+  })
+  assert.deepEqual(instruction?.trigger?.any, [
+    { commandMatches: "rattorney[ \\t]+task[ \\t]+close", outputMatches: "Complete delivery" },
+  ])
+})
+
 test("the emphasis of the active slices travels with the skill", () => {
   const local = compileRizzplay(DECK, LOCAL).skills.find((skill) => skill.id === "request-contract")
   const remote = compileRizzplay(DECK, REMOTE).skills.find((skill) => skill.id === "request-contract")

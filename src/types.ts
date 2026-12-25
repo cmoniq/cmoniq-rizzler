@@ -73,6 +73,15 @@ export interface RizzdeckWorkCondition {
 /** The activation window of a prompt: the condition and the action that follows it. */
 export interface RizzdeckTriggerWindow {
   readonly when: RizzdeckWorkCondition
+  /**
+   * The other conditions that open the window as well.
+   *
+   * The conditions of a window are alternatives: the window opens when one of them answers to
+   * the work of the session. The condition above is the first of them, the ones below are the
+   * rest - a close of rattorney through its tool and the same close through its command line
+   * are two ways of one work, and a window that names both answers to both.
+   */
+  readonly any?: readonly RizzdeckWorkCondition[]
   readonly followUpAction: string
 }
 
