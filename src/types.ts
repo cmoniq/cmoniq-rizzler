@@ -58,6 +58,8 @@ export interface RizzdeckTrigger {
   readonly commandMatches?: string
   readonly outputMatches?: string
   readonly promptMatches?: string
+  /** The pattern the agent's reading of an open request has to match. */
+  readonly requestMatches?: string
 }
 
 /** The condition on the work of a session, as `rizzstructions` writes it. */
@@ -67,8 +69,29 @@ export interface RizzdeckWorkCondition {
   readonly commandMatches?: string
   readonly outputMatches?: string
   readonly promptMatches?: string
+  /** The pattern the agent's reading of an open request has to match. */
+  readonly requestMatches?: string
   readonly contractPhases?: readonly string[]
 }
+
+/** The conditions that the trigger of a skill or of a slice may name. */
+export const RIZZDECK_SKILL_CONDITIONS = [
+  "tools",
+  "pathContains",
+  "commandMatches",
+  "outputMatches",
+  "promptMatches",
+  "requestMatches",
+] as const satisfies readonly (keyof RizzdeckTrigger)[]
+
+/** The conditions that the trigger and the until of a prompt may name: the ones `rizzstructions` knows. */
+export const RIZZDECK_WORK_CONDITIONS = [
+  ...RIZZDECK_SKILL_CONDITIONS,
+  "contractPhases",
+] as const satisfies readonly (keyof RizzdeckWorkCondition)[]
+
+/** The ends of an activation window that need no condition. */
+export const RIZZDECK_WINDOW_ENDS = ["step-end", "turn-end", "scope-end"] as const
 
 /** The activation window of a prompt: the condition and the action that follows it. */
 export interface RizzdeckTriggerWindow {
@@ -86,7 +109,7 @@ export interface RizzdeckTriggerWindow {
 }
 
 /** The end of the activation window of a prompt. */
-export type RizzdeckUntil = "step-end" | "turn-end" | "scope-end" | RizzdeckWorkCondition
+export type RizzdeckUntil = (typeof RIZZDECK_WINDOW_ENDS)[number] | RizzdeckWorkCondition
 
 /** The cadence of a prompt while it is active. */
 export type RizzdeckCadence = { readonly kind: "budgeted" } | { readonly kind: "every-n"; readonly n: number }

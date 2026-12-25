@@ -251,7 +251,7 @@ test("a trigger that names a predicate the work does not know is refused", () =>
     () => validateRizzdeck(deck),
     (error: Error) => {
       assert.match(error.message, /names commandMatch, which is no predicate of the work/)
-      assert.match(error.message, /The predicates of a condition on the work: tools, pathContains, commandMatches, outputMatches, promptMatches, contractPhases/)
+      assert.match(error.message, /The predicates of a condition on the work: tools, pathContains, commandMatches, outputMatches, promptMatches, requestMatches, contractPhases/)
       return true
     },
   )

@@ -8,17 +8,8 @@ import { isPlainObject } from "@cmoniq/cmoniq-config"
 import type { RizzdeckProblem } from "./errors.js"
 import { checkPriority, checkPriorityWhen, checkText, checkWhen } from "./validate-checks.js"
 import type { SectionsOfSkills } from "./validate-skills.js"
+import { checkTrigger, checkUntil } from "./validate-work-conditions.js"
 import type { Rizzdeck } from "./types.js"
-
-/** The predicates a condition on the work of a session may name. */
-const WORK_CONDITION_KEYS = [
-  "tools",
-  "pathContains",
-  "commandMatches",
-  "outputMatches",
-  "promptMatches",
-  "contractPhases",
-] as const
 
 /** Check the three forms of a prompt and the file of the full form. */
 function checkForms(
@@ -106,68 +97,6 @@ function checkFallback(
   }
 }
 
-/** Check the window of a prompt: the conditions that open it and the action that follows it. */
-function checkTrigger(trigger: unknown, where: string, problems: RizzdeckProblem[]): void {
-  if (trigger === undefined) return
-  if (!isPlainObject(trigger)) {
-    problems.push({
-      cause: `the trigger of ${where} is not an object.`,
-      nearest: "A trigger holds a condition, the conditions that open the window as well, and the action that follows it.",
-      wayOut: `Write the trigger of ${where} as an object with a "when" and a "followUpAction".`,
-    })
-    return
-  }
-  checkWorkCondition(trigger["when"], `the trigger of ${where}`, problems)
-  const alternatives = trigger["any"]
-  if (alternatives !== undefined) {
-    if (!Array.isArray(alternatives)) {
-      problems.push({
-        cause: `the alternative conditions of the trigger of ${where} are not a list.`,
-        nearest: "The alternative conditions of a trigger are a list of conditions.",
-        wayOut: `Write the alternative conditions of the trigger of ${where} as a list.`,
-      })
-    } else {
-      alternatives.forEach((alternative, index) =>
-        checkWorkCondition(alternative, `the trigger of ${where} (alternative ${index})`, problems),
-      )
-    }
-  }
-  checkText(trigger["followUpAction"], `the trigger of ${where}`, "followUpAction", problems)
-}
-
-/**
- * Check a condition on the work of a session.
- *
- * A condition that names no predicate answers to every moment of the session: a window that
- * opens on everything opens on nothing in particular. Such a condition is refused, and so is a
- * predicate the work does not know - a name that is misspelled would answer to everything too.
- */
-function checkWorkCondition(condition: unknown, where: string, problems: RizzdeckProblem[]): void {
-  if (!isPlainObject(condition)) {
-    problems.push({
-      cause: `the condition of ${where} is not an object.`,
-      nearest: `A condition on the work holds ${WORK_CONDITION_KEYS.join(", ")}.`,
-      wayOut: `Write the condition of ${where} as an object with at least one of these predicates.`,
-    })
-    return
-  }
-  if (!WORK_CONDITION_KEYS.some((key) => condition[key] !== undefined)) {
-    problems.push({
-      cause: `the condition of ${where} names no predicate.`,
-      nearest: `A condition on the work holds ${WORK_CONDITION_KEYS.join(", ")}.`,
-      wayOut: `Name at least one predicate in the condition of ${where}.`,
-    })
-  }
-  const unknown = Object.keys(condition).filter((key) => !(WORK_CONDITION_KEYS as readonly string[]).includes(key))
-  if (unknown.length > 0) {
-    problems.push({
-      cause: `the condition of ${where} names ${unknown.join(", ")}, which is no predicate of the work.`,
-      nearest: `The predicates of a condition on the work: ${WORK_CONDITION_KEYS.join(", ")}.`,
-      wayOut: `Write the condition of ${where} with the predicates above.`,
-    })
-  }
-}
-
 /** Check the reminders and the conditional instructions of the deck. */
 export function checkPrompts(
   deck: Rizzdeck,
@@ -213,6 +142,7 @@ export function checkPrompts(
       checkPriority(prompt["priority"], where, problems)
       checkPriorityWhen(prompt["priorityWhen"], where, problems, knownConditions)
       checkTrigger(prompt["trigger"], where, problems)
+      checkUntil(prompt["until"], where, problems)
       checkForms(prompt["forms"], where, problems, deck.files)
       checkFallback(prompt["standaloneFallback"], where, problems, sectionsOfSkills)
     })

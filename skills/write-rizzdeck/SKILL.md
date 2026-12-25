@@ -186,8 +186,8 @@ governs the skills of the tool.
 
 - `always` tells whether the prompt is delivered in every session, without waiting for a trigger.
 - `priority` is one of `critical`, `high`, `normal` and `low`.
-- `triggers` are the conditions of the work: the tools of the session, the paths of the session,
-  the command of the session or the prompt of the session.
+- `triggers` are the conditions of the work: the tools, the paths or the command of the session,
+  its prompt, or what the agent recorded for an open request (`requestMatches`).
 - `forms.brief` is the form that is delivered once, when the skill is needed.
 - `forms.nudge` is the form that is delivered again and again while the skill is needed.
 

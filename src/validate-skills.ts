@@ -9,6 +9,7 @@ import { isPlainObject } from "@cmoniq/cmoniq-config"
 import type { RizzdeckProblem } from "./errors.js"
 import { checkPredicate } from "./validate-predicates.js"
 import { checkPriority, checkPriorityWhen, checkText, checkWhen } from "./validate-checks.js"
+import { checkTriggers } from "./validate-work-conditions.js"
 import { RIZZDECK_CALLOUT_KINDS, type Rizzdeck } from "./types.js"
 
 /** The sections of every skill of the deck, by the name of the skill. */
@@ -80,6 +81,7 @@ function checkRizzplay(
   }
   checkPriority(rizzplay["priority"], `${where}.rizzplay`, problems)
   checkPriorityWhen(rizzplay["priorityWhen"], `${where}.rizzplay`, problems, knownConditions)
+  checkTriggers(rizzplay["triggers"], `${where}.rizzplay`, problems)
   const forms = rizzplay["forms"]
   if (!isPlainObject(forms)) {
     problems.push({
@@ -205,6 +207,7 @@ function checkSlices(
       })
     }
     checkWhen(slice["when"], place, problems, knownConditions)
+    checkTriggers(slice["triggers"], place, problems)
     checkEmphasis(slice["emphasis"], place, problems, knownConditions)
   })
 }
