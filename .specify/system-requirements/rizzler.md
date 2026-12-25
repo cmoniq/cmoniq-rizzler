@@ -17,6 +17,7 @@ rizzler turns the rizzdeck of a Cmoniq tool into the skill files of the agentic 
 |---|---|
 | **Cmoniq tool** | A tool of the Cmoniq family that has a rizzdeck. |
 | **rizzdeck** | The folder `rizzdeck/` of a Cmoniq tool: the file `rizzdeck.json` and the text files (slices) that `rizzdeck.json` names. |
+| **schema of the rizzdeck** | The fields that a `rizzdeck.json` may hold at each place. In the trigger and in the until of an instruction, the schema of the rizzdeck allows exactly the conditions that rizzstructions knows. |
 | **skill file** | A `SKILL.md` that rizzler writes from a rizzdeck: one per skill of the rizzdeck. |
 | **rizzplay** | The JSON file that rizzler writes from a rizzdeck for rizzstructions: for every skill, its priority, its three texts (the full text, the brief and the nudge) and its triggers. A rizzplay belongs to one surface: the rizzplay of the tools, the rizzplay of the command line, or the rizzplay that serves every surface. |
 | **inputs of a compile** | The configuration of the tool, the Cmoniq tools of the machine and the IDE, as the conditions of a rizzdeck read them. |
