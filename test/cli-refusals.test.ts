@@ -25,6 +25,54 @@ test("the refusal of an option that is not one names the options of the command"
   assert.match(refusal, /The options of "compile": --skills, --skill, --rizzplay, --config, --check, --json, --help/)
 })
 
+test("the refusal of a short option that is not one names the options of the command", () => {
+  const io = collector()
+  assert.equal(runRizzler(["compile", DECK, "-z"], io.io), 2)
+  const refusal = io.err.join("\n")
+  assert.match(refusal, /^REFUSED: /)
+  assert.match(refusal, /the option -z is not one of the options of "compile"/)
+  assert.match(refusal, /The options of "compile": --skills, --skill, --rizzplay, --config, --check, --json, --help, -h/)
+})
+
+test("a short option is never the path of the deck", () => {
+  const io = collector()
+  assert.equal(runRizzler(["compile", "-z"], io.io), 2)
+  const refusal = io.err.join("\n")
+  assert.match(refusal, /^REFUSED: /)
+  assert.match(refusal, /the option -z is not one of the options of "compile"/)
+})
+
+test("the refusal of a value that is an option names the option that needs a value", () => {
+  const io = collector()
+  assert.equal(runRizzler(["compile", DECK, "--skills", "-z"], io.io), 2)
+  const refusal = io.err.join("\n")
+  assert.match(refusal, /^REFUSED: /)
+  assert.match(refusal, /the option --skills of "compile" needs a value/)
+  assert.match(refusal, /rizzler compile --skills <value>/)
+})
+
+test("the form that asks for the usage refuses the words behind it", () => {
+  for (const form of ["--help", "-h", "help"]) {
+    const io = collector()
+    assert.equal(runRizzler([form, "-z"], io.io), 2)
+    const refusal = io.err.join("\n")
+    assert.match(refusal, /^REFUSED: /)
+    assert.match(refusal, new RegExp(`the form "rizzler ${form}" takes no word`))
+    assert.match(refusal, /-z/)
+  }
+})
+
+test("the form that asks for the version refuses the words behind it", () => {
+  for (const form of ["--version", "-V"]) {
+    const io = collector()
+    assert.equal(runRizzler([form, "extra"], io.io), 2)
+    const refusal = io.err.join("\n")
+    assert.match(refusal, /^REFUSED: /)
+    assert.match(refusal, new RegExp(`the form "rizzler ${form}" takes no word`))
+    assert.match(refusal, /extra/)
+  }
+})
+
 test("the refusal of an option without a value names the way out", () => {
   const io = collector()
   assert.equal(runRizzler(["compile", DECK, "--skills"], io.io), 2)

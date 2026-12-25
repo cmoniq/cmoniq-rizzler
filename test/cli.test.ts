@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url"
 import { test } from "node:test"
 import { parseRizzlerArgs, runRizzler } from "../src/cli.js"
 import { collector, DECK, withRegistry } from "./cli-fixture.js"
+import { packageFolder } from "./fixture-path.js"
 
 /**
  * The arguments of a command of a report.
@@ -74,6 +75,31 @@ test("the usage is printed when no command is given", () => {
   const io = collector()
   assert.equal(runRizzler([], io.io), 0)
   assert.match(io.out.join("\n"), /Usage: rizzler <command> \[options\]/)
+})
+
+test("the usage names the ways to ask for help and the ways to ask for the version", () => {
+  for (const form of ["--help", "-h", "help"]) {
+    const io = collector()
+    assert.equal(runRizzler([form], io.io), 0)
+    const usage = io.out.join("\n")
+    assert.match(usage, /rizzler --help \| -h \| help/)
+    assert.match(usage, /rizzler --version \| -V/)
+    assert.match(usage, /--help, -h +Print the usage of rizzler/)
+  }
+})
+
+test("every command takes --help and -h and prints the usage", () => {
+  for (const form of ["--help", "-h"]) {
+    const io = collector()
+    assert.equal(runRizzler(["compile", DECK, form], io.io), 0)
+    assert.match(io.out.join("\n"), /Usage: rizzler <command> \[options\]/)
+  }
+})
+
+test("the synopsis of the README names the ways to ask for help and the version", () => {
+  const readme = readFileSync(join(packageFolder(), "README.md"), "utf8")
+  assert.match(readme, /rizzler --help \| -h \| help/)
+  assert.match(readme, /rizzler --version \| -V/)
 })
 
 test("the command line compiles the deck into the files of the tool", () => {

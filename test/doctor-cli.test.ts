@@ -101,5 +101,5 @@ test("the command line refuses an option that the doctor does not know", () => {
   assert.equal(runRizzler(["doctor", "--nope"], io.io), 2)
   const refusal = io.err.join("\n")
   assert.match(refusal, /the option --nope is not one of the options of "doctor"/)
-  assert.match(refusal, /The options of "doctor": --json, --help\./)
+  assert.match(refusal, /The options of "doctor": --json, --help, -h\./)
 })

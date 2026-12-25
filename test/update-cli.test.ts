@@ -98,5 +98,5 @@ test("the command line refuses an option that the update does not know", () => {
   assert.equal(runRizzler(["update", "--nope"], io.io), 2)
   const refusal = io.err.join("\n")
   assert.match(refusal, /the option --nope is not one of the options of "update"/)
-  assert.match(refusal, /The options of "update": --dry-run, --json, --help\./)
+  assert.match(refusal, /The options of "update": --dry-run, --json, --help, -h\./)
 })

@@ -86,6 +86,8 @@ Conditions evaluate dotted paths under `config`, `tools`, or `target` using `all
 ## CLI
 
 ```bash
+rizzler --help | -h | help
+rizzler --version | -V
 rizzler compile <deck> [--skills <dir>] [--skill <id>] [--rizzplay <file>] [--config <file>] [--check] [--json]
 rizzler validate <deck> [--json]
 rizzler install <deck> --target <dir> [--dry-run] [--json]
@@ -98,6 +100,8 @@ rizzler doctor [--json]
 rizzler uninstall [--dry-run] [--json]
 ```
 
+- Every command takes `--help` and `-h`: they print the usage of rizzler.
+- An option the command does not take is refused by its name, and so is a word that stands behind `--help`, `-h`, `help`, `--version` or `-V`.
 - `compile --check` exits `1` on drift and prints the exact command to regenerate each file.
 - `init`, `update`, `doctor`, and `uninstall` manage `rizzler`'s own bundled `write-rizzdeck` skill and registry entry.
 - `init` writes nothing without `--yes`: it previews the change, says what it would write, and names the command that applies it.

@@ -64,9 +64,46 @@ const SWITCH_FLAGS: Record<Command, readonly string[]> = {
 /** The options that take more than one value: the others take exactly one. */
 const REPEATABLE_FLAGS: readonly string[] = ["config", "target"]
 
+/** The words that ask for the usage of rizzler. */
+const HELP_WORDS: readonly string[] = ["--help", "-h", "help"]
+
+/** The words that ask for the version of rizzler. */
+const VERSION_WORDS: readonly string[] = ["--version", "-V"]
+
 /** The options of a command, by name: the ones that take a value and the ones that are a switch. */
 function optionsOf(command: Command): string[] {
-  return [...VALUE_FLAGS[command], ...SWITCH_FLAGS[command]].map((name) => `--${name}`)
+  return [...VALUE_FLAGS[command], ...SWITCH_FLAGS[command]].map((name) => `--${name}`).concat("-h")
+}
+
+/**
+ * The refusal of an option that the command does not take.
+ *
+ * The option is named as it was written and the options of the command are listed: a reader
+ * who mistyped an option sees the one that was meant.
+ */
+function unknownOptionRefusal(word: string, command: Command): string {
+  return refuse(
+    [
+      `the option ${word} is not one of the options of "${command}".`,
+      `  The options of "${command}": ${optionsOf(command).join(", ")}.`,
+      `  Run "rizzler --help" to see what every option does.`,
+    ].join("\n"),
+  )
+}
+
+/**
+ * The refusal of a word that stands behind a form of rizzler that takes none.
+ *
+ * The forms of rizzler that ask for something take no word behind them: a word there is a
+ * mistake, and a mistake that is dropped in silence is a mistake the reader never learns of.
+ */
+function trailingWordRefusal(form: string, words: readonly string[], wayOut: string): string {
+  return refuse(
+    [
+      `the form "${form}" takes no word, and it was given ${words.length}: ${words.join(" ")}.`,
+      `  ${wayOut}`,
+    ].join("\n"),
+  )
 }
 
 /**
@@ -76,10 +113,21 @@ function optionsOf(command: Command): string[] {
  * them is refused by its name, because a mistyped option is a command that does something else
  * than the one that was meant. Nothing is dropped: a second path or a second value of an
  * option that takes one is refused too.
+ *
+ * A word that begins with a dash is an option and never a path or a value: an option the
+ * command does not know is refused by its name instead of becoming the path of the deck.
  */
 export function parseRizzlerArgs(argv: readonly string[]): ParsedArgs | { readonly refusal: string } {
   const first = argv[0]
-  if (first === undefined || first === "--help" || first === "-h" || first === "help") {
+  if (first === undefined) {
+    return { refusal: "" }
+  }
+  if (HELP_WORDS.includes(first)) {
+    // The form that asks for the usage takes no word behind it: a word there is refused.
+    const trailing = argv.slice(1)
+    if (trailing.length > 0) {
+      return { refusal: trailingWordRefusal(`rizzler ${first}`, trailing, 'Run "rizzler help" to see what every command does.') }
+    }
     return { refusal: "" }
   }
   if (!(COMMAND_NAMES as readonly string[]).includes(first)) {
@@ -106,6 +154,11 @@ export function parseRizzlerArgs(argv: readonly string[]): ParsedArgs | { readon
       continue
     }
     if (!word.startsWith("--")) {
+      // A word that begins with a dash is an option and never a path: an option the command
+      // does not know is refused by name instead of becoming the path of the deck.
+      if (word.startsWith("-")) {
+        return { refusal: unknownOptionRefusal(word, command) }
+      }
       positional.push(word)
       continue
     }
@@ -116,7 +169,7 @@ export function parseRizzlerArgs(argv: readonly string[]): ParsedArgs | { readon
     }
     if ((VALUE_FLAGS[command] as readonly string[]).includes(name)) {
       const value = argv[index + 1]
-      if (value === undefined || value.startsWith("--")) {
+      if (value === undefined || value.startsWith("-")) {
         return {
           refusal: refuse(
             [
@@ -141,15 +194,7 @@ export function parseRizzlerArgs(argv: readonly string[]): ParsedArgs | { readon
       index += 1
       continue
     }
-    return {
-      refusal: refuse(
-        [
-          `the option --${name} is not one of the options of "${command}".`,
-          `  The options of "${command}": ${optionsOf(command).join(", ")}.`,
-          `  Run "rizzler --help" to see what every option does.`,
-        ].join("\n"),
-      ),
-    }
+    return { refusal: unknownOptionRefusal(word, command) }
   }
 
   if (positional.length > 1) {
@@ -179,7 +224,14 @@ function packageVersion(): string {
  * that reads the result as JSON reads it from stdout alone.
  */
 export function runRizzler(argv: readonly string[], io: RizzlerIo): number {
-  if (argv[0] === "--version" || argv[0] === "-V") {
+  const first = argv[0]
+  if (first !== undefined && VERSION_WORDS.includes(first)) {
+    // The form that asks for the version takes no word behind it: a word there is refused.
+    const trailing = argv.slice(1)
+    if (trailing.length > 0) {
+      io.err(trailingWordRefusal(`rizzler ${first}`, trailing, 'Run "rizzler --version" to see the version of rizzler.'))
+      return EXIT_USAGE
+    }
     io.out(`${packageVersion()}\n`)
     return EXIT_OK
   }

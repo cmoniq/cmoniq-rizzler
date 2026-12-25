@@ -13,6 +13,7 @@ Single-source rizzdeck compiler turning `rizzdeck/` sources into native IDE `SKI
 - `installToolSkills`, `checkToolSkills`, `removeToolSkills`, `syncToolSkills`: Manage IDE skill installation and rizzplay storage without overwriting user-authored skills.
 
 ## Agent CLI commands
+- `rizzler --help` (also `-h` or `help`): Print the usage of rizzler; every command takes `--help` and `-h`.
 - `rizzler validate <deck> --json`: Validate a rizzdeck and report every schema or slice problem.
 - `rizzler compile <deck> --check --json`: Verify compiled skills and rizzplay match the deck without writing files.
 - `rizzler check-tool <tool> --json`: Check a tool's installed skills and rizzplays across every IDE.

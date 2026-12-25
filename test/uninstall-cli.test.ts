@@ -126,5 +126,5 @@ test("the command line refuses an option that the uninstall does not know", () =
   assert.equal(runRizzler(["uninstall", "--nope"], io.io), 2)
   const refusal = io.err.join("\n")
   assert.match(refusal, /the option --nope is not one of the options of "uninstall"/)
-  assert.match(refusal, /The options of "uninstall": --dry-run, --json, --help\./)
+  assert.match(refusal, /The options of "uninstall": --dry-run, --json, --help, -h\./)
 })

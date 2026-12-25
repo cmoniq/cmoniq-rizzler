@@ -8,6 +8,7 @@
 /** The usage of the command line. */
 export const RIZZLER_USAGE = [
   "Usage: rizzler <command> [options]",
+  "       rizzler --help | -h | help",
   "       rizzler --version | -V",
   "",
   "Commands:",
@@ -22,6 +23,9 @@ export const RIZZLER_USAGE = [
   "  update     Update the skills of the rizzdeck of the rizzler in the IDEs of the machine",
   "  doctor     Check that the machine is in step with the rizzler that is installed on it",
   "  uninstall  Remove the skills of the rizzdeck of the rizzler from the IDEs of the machine",
+  "",
+  "Options of every command:",
+  "  --help, -h                Print the usage of rizzler",
   "",
   "Options of compile:",
   "  <deck>                    The folder of the rizzdeck (default: rizzdeck)",
