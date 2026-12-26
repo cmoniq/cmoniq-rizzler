@@ -1,6 +1,6 @@
 {
   "name": "@cmoniq/cmoniq-rizzler",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Single-source rizzdeck compiler for native IDE skills and rizzplays",
   "license": "Apache-2.0",
   "repository": {
@@ -46,7 +46,7 @@
   },
   "dependencies": {
     "@cmoniq/cmoniq-config": "^0.6.0",
-    "@cmoniq/cmoniq-ide-adapter": "^0.10.0",
+    "@cmoniq/cmoniq-ide-adapter": "^0.11.0",
     "@cmoniq/cmoniq-logging": "^0.7.0"
   },
   "devDependencies": {

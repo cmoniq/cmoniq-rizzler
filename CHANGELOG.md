@@ -2,6 +2,16 @@
 
 All notable changes to `@cmoniq/cmoniq-rizzler` are documented in this file.
 
+## 0.4.0 - 2026-12-26
+
+### Added
+
+- Let a reminder of a rizzdeck name its `situation` and the `triggers` that show it, so the reminder comes when the situation begins. An incomplete pair is refused.
+
+### Changed
+
+- **Breaking:** refuse a `cadence` on a reminder or an instruction, and remove the `RizzdeckCadence` type. Remove the field; a prompt now comes when its trigger matches, or with the first message when it has none.
+
 ## 0.3.0 - 2026-12-26
 
 ### Added
