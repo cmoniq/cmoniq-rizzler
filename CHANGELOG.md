@@ -2,6 +2,21 @@
 
 All notable changes to `@cmoniq/cmoniq-rizzler` are documented in this file.
 
+## 0.3.0 - 2026-12-26
+
+### Added
+
+- Validate every `trigger` and `until` condition in a rizzdeck, including `requestMatches`.
+- Expose opening conditions directly on prompt windows.
+
+### Fixed
+
+- Refuse unknown short options and unexpected trailing arguments after `help` with explicit error diagnostics.
+
+### Documentation
+
+- Document `--help` and `--version` in the CLI synopsis.
+
 ## 0.2.6 - 2026-12-23
 
 ### Changed

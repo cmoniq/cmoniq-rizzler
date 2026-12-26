@@ -1,6 +1,6 @@
 {
   "name": "@cmoniq/cmoniq-rizzler",
-  "version": "0.2.6",
+  "version": "0.3.0",
   "description": "Single-source rizzdeck compiler for native IDE skills and rizzplays",
   "license": "Apache-2.0",
   "repository": {
