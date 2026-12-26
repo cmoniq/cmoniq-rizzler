@@ -193,11 +193,19 @@ export interface RizzdeckStandaloneFallback {
   readonly callout?: RizzdeckCallout
 }
 
-/** One reminder of a rizzdeck: an instruction that holds in every session. */
+/**
+ * One reminder of a rizzdeck: an instruction that holds in every session, from its situation on.
+ *
+ * A reminder without a situation comes with the first message.
+ */
 export interface RizzdeckReminder {
   readonly id: string
   readonly title: string
   readonly purpose?: string
+  /** When the work needs the reminder: the end of the sentence "You need it when ...". */
+  readonly situation?: string
+  /** The conditions that show that the situation begins; one that matches is enough. */
+  readonly triggers?: readonly RizzdeckWorkCondition[]
   readonly when?: RizzdeckPredicate
   readonly on?: string | readonly string[]
   readonly priority?: RizzdeckPriority

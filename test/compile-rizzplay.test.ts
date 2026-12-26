@@ -169,6 +169,17 @@ test("the rizzplay holds the prompts that are active in the context", () => {
   )
 })
 
+test("the situation of a reminder and its triggers reach the rizzplay", () => {
+  const situation = "you close a task"
+  const triggers = [{ tools: ["close_task"] }, { commandMatches: "task close" }]
+  const reminders = (DECK.reminders ?? []).map((reminder) => (reminder.id === "memory-recall" ? { ...reminder, situation, triggers } : reminder))
+  const compiled = compileRizzplay({ ...DECK, reminders }, OFFLINE).reminders
+
+  assert.deepEqual(compiled.map(({ id, situation }) => [id, situation]), [["offline-mode", undefined], ["memory-recall", situation]])
+  assert.deepEqual(compiled[1]?.triggers, triggers)
+  assert.ok(!("triggers" in compiled[0]!), "a reminder without a situation names no triggers")
+})
+
 test("the full form of a prompt is the text of its file", () => {
   const rizzplay = compileRizzplay(DECK, OFFLINE)
   const reminder = rizzplay.reminders.find((entry) => entry.id === "offline-mode")

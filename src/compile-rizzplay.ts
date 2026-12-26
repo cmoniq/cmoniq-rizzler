@@ -21,6 +21,7 @@ import type {
   RizzdeckTrigger,
   RizzdeckTriggerWindow,
   RizzdeckUntil,
+  RizzdeckWorkCondition,
 } from "./types.js"
 
 /** The three forms of a prompt of a rizzplay. */
@@ -53,6 +54,9 @@ export interface RizzplayPrompt {
   readonly id: string
   readonly title: string
   readonly purpose?: string
+  /** The situation of a reminder and the conditions that show it; a conditional instruction has none. */
+  readonly situation?: string
+  readonly triggers?: readonly RizzdeckWorkCondition[]
   readonly when?: RizzdeckPredicate
   readonly on?: string | readonly string[]
   readonly priority: RizzdeckPriority
@@ -153,6 +157,8 @@ export function compileRizzplay(deck: Rizzdeck, context: RizzdeckContext = {}): 
       id: reminder.id,
       title: reminder.title,
       ...(reminder.purpose !== undefined ? { purpose: reminder.purpose } : {}),
+      ...(reminder.situation !== undefined ? { situation: reminder.situation } : {}),
+      ...(reminder.triggers !== undefined ? { triggers: reminder.triggers } : {}),
       ...(reminder.when !== undefined ? { when: reminder.when } : {}),
       ...(reminder.on !== undefined ? { on: reminder.on } : {}),
       priority: priorityOf(reminder.priority, reminder.priorityWhen, context, conditions),

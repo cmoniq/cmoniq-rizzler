@@ -8,7 +8,7 @@ import { isPlainObject } from "@cmoniq/cmoniq-config"
 import type { RizzdeckProblem } from "./errors.js"
 import { checkNoCadence, checkPriority, checkPriorityWhen, checkText, checkWhen } from "./validate-checks.js"
 import type { SectionsOfSkills } from "./validate-skills.js"
-import { checkTrigger, checkUntil } from "./validate-work-conditions.js"
+import { checkSituation, checkTrigger, checkUntil } from "./validate-work-conditions.js"
 import type { Rizzdeck } from "./types.js"
 
 /** Check the three forms of a prompt and the file of the full form. */
@@ -142,6 +142,7 @@ export function checkPrompts(
       checkPriority(prompt["priority"], where, problems)
       checkPriorityWhen(prompt["priorityWhen"], where, problems, knownConditions)
       checkNoCadence(prompt["cadence"], where, problems)
+      if (kind === "reminder") checkSituation(prompt, where, problems)
       checkTrigger(prompt["trigger"], where, problems)
       checkUntil(prompt["until"], where, problems)
       checkForms(prompt["forms"], where, problems, deck.files)

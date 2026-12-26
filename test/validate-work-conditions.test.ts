@@ -44,6 +44,7 @@ const PLACES: readonly Place[] = [
   { name: "the trigger of a skill", where: "skills[0].rizzplay.triggers[0]", known: EVERY_CONDITION_OF_A_SKILL, put: (deck, conditions) => (deck.skills[0]!.rizzplay["triggers"] = [conditions]) },
   { name: "the trigger of a slice", where: "sections[0].slices[0].triggers[0]", known: EVERY_CONDITION_OF_A_SKILL, put: (deck, conditions) => (deck.skills[0]!.sections[0]!.slices[0]!["triggers"] = [conditions]) },
   { name: "the trigger of a reminder", where: "the trigger of the reminder at 0", known: EVERY_CONDITION, put: (deck, conditions) => (deck.reminders[0]!["trigger"] = { when: conditions, followUpAction: "Do it." }) },
+  { name: "the situation of a reminder", where: "the reminder at 0.triggers[0]", known: EVERY_CONDITION, put: (deck, conditions) => Object.assign(deck.reminders[0]!, { situation: "you run the tests", triggers: [conditions] }) },
   { name: "the trigger of a conditional instruction", where: "the trigger of the conditional instruction at 0", known: EVERY_CONDITION, put: (deck, conditions) => (deck.conditionalInstructions[0]!["trigger"] = { when: conditions, followUpAction: "Do it." }) },
   { name: "the until of a conditional instruction", where: "the until of the conditional instruction at 0", known: EVERY_CONDITION, put: (deck, conditions) => (deck.conditionalInstructions[0]!["until"] = conditions) },
 ]
@@ -111,7 +112,7 @@ test("a condition that names nothing would answer to every moment, so every plac
 })
 
 test("a trigger that is not an object is refused by its place", () => {
-  for (const { where, put } of PLACES.slice(0, 4)) {
+  for (const { where, put } of PLACES.slice(0, 5)) {
     const refusal = refusalOf((deck) => put(deck, "npm test"))
     assert.ok(refusal.includes(where), `${where}: ${refusal}`)
   }
@@ -120,8 +121,21 @@ test("a trigger that is not an object is refused by its place", () => {
 test("two misspelled conditions of a deck are named in one refusal", () => {
   const refusal = refusalOf((deck) => {
     PLACES[0]!.put(deck, { tool: ["bash"] })
-    PLACES[3]!.put(deck, { comandMatches: "npm test" })
+    PLACES[4]!.put(deck, { comandMatches: "npm test" })
   })
   assert.match(refusal, /names tool, which is no predicate/)
   assert.match(refusal, /names comandMatches, which is no predicate/)
+})
+
+test("a reminder with a situation needs a trigger that brings it, and nothing else", () => {
+  const situation = "you commit a change"
+  const triggers = [{ commandMatches: "git commit" }]
+  const refusal = (reminder: Json) => refusalOf((deck) => Object.assign(deck.reminders[0]!, reminder))
+
+  assert.equal(refusal({ situation, triggers }), "")
+  assert.match(refusal({ situation }), /the reminder at 0 names a situation and no trigger/)
+  assert.match(refusal({ situation, triggers: [] }), /names a situation and no trigger/)
+  assert.match(refusal({ situation: " ", triggers }), /the situation of the reminder at 0 is not a text/)
+  assert.match(refusal({ triggers }), /the reminder at 0 names triggers and no situation/)
+  assert.match(refusal({ situation, triggers, trigger: { when: triggers[0], followUpAction: "Do it." } }), /names a situation and an activation window/)
 })

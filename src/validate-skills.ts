@@ -10,7 +10,7 @@ import type { RizzdeckProblem } from "./errors.js"
 import { checkPredicate } from "./validate-predicates.js"
 import { checkPriority, checkPriorityWhen, checkText, checkWhen } from "./validate-checks.js"
 import { checkTriggers } from "./validate-work-conditions.js"
-import { RIZZDECK_CALLOUT_KINDS, type Rizzdeck } from "./types.js"
+import { RIZZDECK_CALLOUT_KINDS, RIZZDECK_SKILL_CONDITIONS, type Rizzdeck } from "./types.js"
 
 /** The sections of every skill of the deck, by the name of the skill. */
 export type SectionsOfSkills = Map<string, Set<string>>
@@ -81,7 +81,7 @@ function checkRizzplay(
   }
   checkPriority(rizzplay["priority"], `${where}.rizzplay`, problems)
   checkPriorityWhen(rizzplay["priorityWhen"], `${where}.rizzplay`, problems, knownConditions)
-  checkTriggers(rizzplay["triggers"], `${where}.rizzplay`, problems)
+  checkTriggers(rizzplay["triggers"], `${where}.rizzplay`, RIZZDECK_SKILL_CONDITIONS, problems)
   const forms = rizzplay["forms"]
   if (!isPlainObject(forms)) {
     problems.push({
@@ -207,7 +207,7 @@ function checkSlices(
       })
     }
     checkWhen(slice["when"], place, problems, knownConditions)
-    checkTriggers(slice["triggers"], place, problems)
+    checkTriggers(slice["triggers"], place, RIZZDECK_SKILL_CONDITIONS, problems)
     checkEmphasis(slice["emphasis"], place, problems, knownConditions)
   })
 }

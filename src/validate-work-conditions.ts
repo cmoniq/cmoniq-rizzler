@@ -7,7 +7,7 @@
  */
 import { isPlainObject } from "@cmoniq/cmoniq-config"
 import type { RizzdeckProblem } from "./errors.js"
-import { RIZZDECK_SKILL_CONDITIONS, RIZZDECK_WINDOW_ENDS, RIZZDECK_WORK_CONDITIONS } from "./types.js"
+import { RIZZDECK_WINDOW_ENDS, RIZZDECK_WORK_CONDITIONS } from "./types.js"
 import { checkText } from "./validate-checks.js"
 
 /**
@@ -49,7 +49,12 @@ function checkWorkCondition(
 }
 
 /** Check the triggers of a skill or of a slice: a list, and each entry is a condition on the work. */
-export function checkTriggers(triggers: unknown, where: string, problems: RizzdeckProblem[]): void {
+export function checkTriggers(
+  triggers: unknown,
+  where: string,
+  known: readonly string[],
+  problems: RizzdeckProblem[],
+): void {
   if (triggers === undefined) return
   if (!Array.isArray(triggers)) {
     problems.push({
@@ -60,8 +65,42 @@ export function checkTriggers(triggers: unknown, where: string, problems: Rizzde
     return
   }
   triggers.forEach((trigger, index) =>
-    checkWorkCondition(trigger, `${where}.triggers[${index}]`, RIZZDECK_SKILL_CONDITIONS, problems),
+    checkWorkCondition(trigger, `${where}.triggers[${index}]`, known, problems),
   )
+}
+
+/** Check the situation of a reminder: a trigger has to bring the reminder when the situation begins. */
+export function checkSituation(
+  reminder: Readonly<Record<string, unknown>>,
+  where: string,
+  problems: RizzdeckProblem[],
+): void {
+  const { situation, trigger, triggers } = reminder
+  checkTriggers(triggers, where, RIZZDECK_WORK_CONDITIONS, problems)
+  if (situation === undefined) {
+    if (triggers === undefined) return
+    problems.push({
+      cause: `${where} names triggers and no situation.`,
+      nearest: "A reminder without a situation comes with the first message, and nothing reads its triggers.",
+      wayOut: `Add the situation of ${where}, or take its triggers out.`,
+    })
+    return
+  }
+  checkText(situation, where, "situation", problems)
+  if (!Array.isArray(triggers) || triggers.length === 0) {
+    problems.push({
+      cause: `${where} names a situation and no trigger, so nothing would ever bring it.`,
+      nearest: "The triggers of a reminder are a list of conditions on the work, and one that matches is enough.",
+      wayOut: `Add a trigger to ${where}, or take its situation out.`,
+    })
+  }
+  if (trigger !== undefined) {
+    problems.push({
+      cause: `${where} names a situation and an activation window.`,
+      nearest: "A reminder with a situation comes by its triggers, and nothing reads its trigger.",
+      wayOut: `Move the conditions of the trigger of ${where} into its triggers.`,
+    })
+  }
 }
 
 /** Check what opens the window of a prompt: the conditions, and the action that follows them. */
