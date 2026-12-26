@@ -2,9 +2,9 @@
  * The schema of a rizzdeck: the one source of the usage skills, the reminders and the
  * conditional instructions of a tool.
  *
- * The wording is the wording of `rizzstructions`: a prompt has three forms, a priority and a
- * cadence, and the deck adds what a registry cannot hold - conditions that are computed from the
- * config, the tools and the target of the machine.
+ * The wording is the wording of `rizzstructions`: a prompt has three forms and a priority, and the
+ * deck adds what a registry cannot hold - conditions that are computed from the config, the tools
+ * and the target of the machine.
  */
 
 /** The version of the schema of a rizzdeck that this library understands. */
@@ -111,9 +111,6 @@ export interface RizzdeckTriggerWindow {
 /** The end of the activation window of a prompt. */
 export type RizzdeckUntil = (typeof RIZZDECK_WINDOW_ENDS)[number] | RizzdeckWorkCondition
 
-/** The cadence of a prompt while it is active. */
-export type RizzdeckCadence = { readonly kind: "budgeted" } | { readonly kind: "every-n"; readonly n: number }
-
 /** The emphasis of a slice: a prefix and a callout that frame the block of the slice. */
 export interface RizzdeckEmphasis {
   readonly when?: RizzdeckPredicate
@@ -205,7 +202,6 @@ export interface RizzdeckReminder {
   readonly on?: string | readonly string[]
   readonly priority?: RizzdeckPriority
   readonly priorityWhen?: RizzdeckPriorityWhen
-  readonly cadence?: RizzdeckCadence
   readonly trigger?: RizzdeckTriggerWindow
   readonly until?: RizzdeckUntil
   readonly forms: RizzdeckForms
@@ -221,7 +217,6 @@ export interface RizzdeckConditionalInstruction {
   readonly on: string | readonly string[]
   readonly priority?: RizzdeckPriority
   readonly priorityWhen?: RizzdeckPriorityWhen
-  readonly cadence?: RizzdeckCadence
   readonly trigger?: RizzdeckTriggerWindow
   readonly until?: RizzdeckUntil
   readonly forms: RizzdeckForms

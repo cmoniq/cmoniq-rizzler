@@ -1,6 +1,6 @@
 /**
- * The checks that every place of a rizzdeck shares: the text, the condition, the priority and
- * the priority that changes with a condition.
+ * The checks that every place of a rizzdeck shares: the text, the condition, the priority, the
+ * priority that changes with a condition and the cadence that no prompt has any more.
  *
  * The checks push their problems into the list of the problems of the deck, so that one
  * refusal names every problem of the deck at once.
@@ -39,6 +39,16 @@ export function checkPriority(priority: unknown, where: string, problems: Rizzde
     cause: `the priority of ${where} is "${String(priority)}", and it is not a priority.`,
     nearest: `The priorities: ${RIZZDECK_PRIORITIES.join(", ")}.`,
     wayOut: `Use one of the priorities above at ${where}.`,
+  })
+}
+
+/** Refuse a cadence: a prompt comes when its situation begins, never by a clock. */
+export function checkNoCadence(cadence: unknown, where: string, problems: RizzdeckProblem[]): void {
+  if (cadence === undefined) return
+  problems.push({
+    cause: `${where} names a cadence, and no prompt has one.`,
+    nearest: "A prompt speaks when its trigger matches, or with the first message when it has none.",
+    wayOut: `Take the cadence out of ${where}.`,
   })
 }
 

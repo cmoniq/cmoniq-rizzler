@@ -14,7 +14,6 @@ import { evaluateRizzdeckPredicate } from "./predicates.js"
 import { validateRizzdeck } from "./validate-rizzdeck.js"
 import type {
   Rizzdeck,
-  RizzdeckCadence,
   RizzdeckPredicate,
   RizzdeckPriority,
   RizzdeckPriorityWhen,
@@ -58,7 +57,6 @@ export interface RizzplayPrompt {
   readonly on?: string | readonly string[]
   readonly priority: RizzdeckPriority
   readonly priorityWhen?: RizzdeckPriorityWhen
-  readonly cadence?: RizzdeckCadence
   readonly trigger?: RizzdeckTriggerWindow
   readonly until?: RizzdeckUntil
   readonly forms: RizzplayForms
@@ -159,7 +157,6 @@ export function compileRizzplay(deck: Rizzdeck, context: RizzdeckContext = {}): 
       ...(reminder.on !== undefined ? { on: reminder.on } : {}),
       priority: priorityOf(reminder.priority, reminder.priorityWhen, context, conditions),
       ...(reminder.priorityWhen !== undefined ? { priorityWhen: reminder.priorityWhen } : {}),
-      ...(reminder.cadence !== undefined ? { cadence: reminder.cadence } : {}),
       ...(reminder.trigger !== undefined ? { trigger: reminder.trigger } : {}),
       ...(reminder.until !== undefined ? { until: reminder.until } : {}),
       forms: {
@@ -182,7 +179,6 @@ export function compileRizzplay(deck: Rizzdeck, context: RizzdeckContext = {}): 
       on: instruction.on,
       priority: priorityOf(instruction.priority, instruction.priorityWhen, context, conditions),
       ...(instruction.priorityWhen !== undefined ? { priorityWhen: instruction.priorityWhen } : {}),
-      ...(instruction.cadence !== undefined ? { cadence: instruction.cadence } : {}),
       ...(instruction.trigger !== undefined ? { trigger: instruction.trigger } : {}),
       ...(instruction.until !== undefined ? { until: instruction.until } : {}),
       forms: {

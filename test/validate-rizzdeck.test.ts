@@ -187,6 +187,30 @@ test("a skill without a rizzplay is refused: every skill compiles both ways", ()
   )
 })
 
+test("a prompt that names a cadence is refused: no prompt comes by a clock", () => {
+  const prompt = {
+    id: "wrap-up",
+    on: "prompt",
+    cadence: { kind: "every-n", n: 20 },
+    forms: { fullFile: "slices/wrap-up.md", brief: "B.", nudge: "N." },
+    standaloneFallback: { skill: "use-nothing", section: "commands" },
+  }
+  const deck = deckOf(
+    { ...baseDeck(), reminders: [{ ...prompt, title: "Wrap up" }], conditionalInstructions: [{ ...prompt, label: "Wrap up" }] },
+    { "slices/commands.md": "nothing to run", "slices/wrap-up.md": "Wrap up." },
+  )
+
+  assert.throws(
+    () => validateRizzdeck(deck),
+    (error: Error) => {
+      assert.match(error.message, /the reminder at 0 names a cadence, and no prompt has one/)
+      assert.match(error.message, /the conditional instruction at 0 names a cadence, and no prompt has one/)
+      assert.match(error.message, /Fix: Take the cadence out of the reminder at 0/)
+      return true
+    },
+  )
+})
+
 test("every problem of a deck is named in one refusal", () => {
   const document = baseDeck()
   document["schemaVersion"] = 7
