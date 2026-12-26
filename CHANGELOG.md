@@ -2,6 +2,12 @@
 
 All notable changes to `@cmoniq/cmoniq-rizzler` are documented in this file.
 
+## 0.4.1 - 2026-12-26
+
+### changed
+
+- align @cmoniq/cmoniq-config (^0.7.0) and @cmoniq/cmoniq-ide-adapter (^0.13.0) dependency ranges (SRQ-HRN-044)
+
 ## 0.4.0 - 2026-12-26
 
 ### Added
