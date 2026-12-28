@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, isAbsolute, join, resolve } from "node:path"
 import { isPlainObject } from "@cmoniq/cmoniq-config"
-import type { Rizzdeck } from "./types.js"
+import { RIZZDECK_DOCUMENT_KEYS, type Rizzdeck } from "./types.js"
 
 /** The name of the folder that holds a rizzdeck, beside the code of the package that ships it. */
 export const DECK_FOLDER_NAME = "rizzdeck"
@@ -104,7 +104,7 @@ export function loadRizzdeck(path: string): Rizzdeck {
   }
 
   const document = parsed as Record<string, unknown>
-  return {
+  const deck: Rizzdeck = {
     schemaVersion: document["schemaVersion"] as number,
     tool: document["tool"] as string,
     version: document["version"] as string,
@@ -116,4 +116,9 @@ export function loadRizzdeck(path: string): Rizzdeck {
     files,
     source: file,
   }
+  Object.defineProperty(deck, RIZZDECK_DOCUMENT_KEYS, {
+    value: Object.keys(document),
+    enumerable: false,
+  })
+  return deck
 }

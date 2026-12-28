@@ -24,8 +24,8 @@
           }
         ],
         "forms": {
-          "brief": "Write the rizzdeck of the tool: the schema, the conditions, the slices, the rizzplay forms, and the compile and the check.",
-          "nudge": "The rizzdeck of a tool is written once and compiled into the skills of every IDE."
+          "brief": "Author tool skills once in rizzdeck/rizzdeck.json + slices/, then run rizzler validate and rizzler compile (verified with rizzler compile --check); never edit compiled skills or rizzplays by hand.",
+          "nudge": "Edit rizzdeck/ and run rizzler compile --check."
         }
       },
       "sections": [

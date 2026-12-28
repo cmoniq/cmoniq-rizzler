@@ -14,6 +14,7 @@ import { evaluateRizzdeckPredicate } from "./predicates.js"
 import { validateRizzdeck } from "./validate-rizzdeck.js"
 import type {
   Rizzdeck,
+  RizzdeckFollowUpCheck,
   RizzdeckPredicate,
   RizzdeckPriority,
   RizzdeckPriorityWhen,
@@ -44,6 +45,8 @@ export interface RizzplaySkill {
   readonly priorityWhen?: RizzdeckPriorityWhen
   /** The triggers of the prompt: the ones of the deck and the ones of the active slices. */
   readonly triggers: readonly RizzdeckTrigger[]
+  /** Optional history-observable condition proving the follow-up action was carried out. */
+  readonly followUpCheck?: RizzdeckFollowUpCheck
   /** The emphasis of the active slices. */
   readonly emphasis: readonly CompiledEmphasis[]
   readonly forms: RizzplayForms
@@ -63,6 +66,7 @@ export interface RizzplayPrompt {
   readonly priorityWhen?: RizzdeckPriorityWhen
   readonly trigger?: RizzdeckTriggerWindow
   readonly until?: RizzdeckUntil
+  readonly followUpCheck?: RizzdeckFollowUpCheck
   readonly forms: RizzplayForms
   readonly standaloneFallback?: RizzdeckStandaloneFallback
 }
@@ -145,6 +149,7 @@ export function compileRizzplay(deck: Rizzdeck, context: RizzdeckContext = {}): 
       priority: priorityOf(skill.rizzplay.priority, skill.rizzplay.priorityWhen, context, conditions),
       ...(skill.rizzplay.priorityWhen !== undefined ? { priorityWhen: skill.rizzplay.priorityWhen } : {}),
       triggers: compiled.triggers,
+      ...(skill.rizzplay.followUpCheck !== undefined ? { followUpCheck: skill.rizzplay.followUpCheck } : {}),
       emphasis: compiled.emphasis,
       forms: { full: renderSkillBody(compiled), brief, nudge: skill.rizzplay.forms.nudge },
     })
@@ -165,6 +170,7 @@ export function compileRizzplay(deck: Rizzdeck, context: RizzdeckContext = {}): 
       ...(reminder.priorityWhen !== undefined ? { priorityWhen: reminder.priorityWhen } : {}),
       ...(reminder.trigger !== undefined ? { trigger: reminder.trigger } : {}),
       ...(reminder.until !== undefined ? { until: reminder.until } : {}),
+      ...(reminder.followUpCheck !== undefined ? { followUpCheck: reminder.followUpCheck } : {}),
       forms: {
         full: readDeckFile(deck, reminder.forms.fullFile).trim(),
         brief: reminder.forms.brief,
@@ -187,6 +193,7 @@ export function compileRizzplay(deck: Rizzdeck, context: RizzdeckContext = {}): 
       ...(instruction.priorityWhen !== undefined ? { priorityWhen: instruction.priorityWhen } : {}),
       ...(instruction.trigger !== undefined ? { trigger: instruction.trigger } : {}),
       ...(instruction.until !== undefined ? { until: instruction.until } : {}),
+      ...(instruction.followUpCheck !== undefined ? { followUpCheck: instruction.followUpCheck } : {}),
       forms: {
         full: readDeckFile(deck, instruction.forms.fullFile).trim(),
         brief: instruction.forms.brief,

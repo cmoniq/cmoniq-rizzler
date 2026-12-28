@@ -7,7 +7,7 @@ ai_reason: "Written from the requirements that Simon approved on 2026-12-13 (06_
 
 # UC-RZL-001 — Write the instructions of a Cmoniq tool once for every IDE
 
-> **Status:** Partly built: the compile and its refusals exist.
+> **Status:** Built. Compilation (including optional `followUpCheck` pass-through), full schema/unknown-field/cycle/missing-slice validation with zero-write refusals, `--check` drift reporting, and the bundled `write-rizzdeck` skill are implemented and verified (`SRQ-RZL-001`, `SRQ-RZL-002`, `SRQ-RZL-007`, `SRQ-RZL-008`).
 >
 > **Required by:** [PRQ-RZL-001](../intent/PRQ-RZL-001-the-instructions-of-a-cmoniq-tool-for-agents-are-written-in-one-place.md), [PRQ-RZL-002](../intent/PRQ-RZL-002-each-skill-of-a-cmoniq-tool-reaches-the-ides-in-exactly-one-way.md)
 

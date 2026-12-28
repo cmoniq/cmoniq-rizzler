@@ -3,12 +3,40 @@
  *
  * `rizzstructions` reads only the conditions it knows and passes over every other name. A
  * misspelled condition would make a prompt speak at every step, or never: the check refuses it
- * by its name and by its place.
+ * by its name and by its place. A value that matches never or always - a pattern that does not
+ * compile, an empty pattern, an empty list, an empty word - is refused in the same way.
  */
 import { isPlainObject } from "@cmoniq/cmoniq-config"
 import type { RizzdeckProblem } from "./errors.js"
-import { RIZZDECK_WINDOW_ENDS, RIZZDECK_WORK_CONDITIONS } from "./types.js"
-import { checkText } from "./validate-checks.js"
+import { RIZZDECK_FOLLOW_UP_CONDITIONS, RIZZDECK_WINDOW_ENDS, RIZZDECK_WORK_CONDITIONS } from "./types.js"
+import { checkAllowedKeys, checkText } from "./validate-checks.js"
+
+/**
+ * Why the value of a predicate matches never or always, or nothing when it can tell one moment
+ * from another. A predicate whose name ends in `Matches` holds a pattern, and `rizzstructions`
+ * compiles it without regard to case; every other predicate holds a list of words.
+ */
+function faultOfValue(name: string, value: unknown): { readonly cause: string; readonly wayOut: string } | undefined {
+  if (name.endsWith("Matches")) {
+    if (typeof value !== "string") return { cause: "that is not a pattern.", wayOut: "Write the pattern as one text." }
+    if (value === "") return { cause: "an empty pattern matches every text.", wayOut: "Write the pattern, or take the predicate out." }
+    try {
+      new RegExp(value, "i")
+      return undefined
+    } catch (error) {
+      return {
+        cause: `that is no regular expression, so it matches never (${(error as Error).message}).`,
+        wayOut: "Write a pattern that compiles.",
+      }
+    }
+  }
+  if (!Array.isArray(value) || value.some((word) => typeof word !== "string")) {
+    return { cause: "that is not a list of words.", wayOut: "Write the words as a list of texts." }
+  }
+  if (value.length === 0) return { cause: "an empty list matches every moment.", wayOut: "Name at least one word, or take the predicate out." }
+  if (value.some((word: string) => word.trim() === "")) return { cause: "an empty word matches every moment.", wayOut: "Take the empty word out." }
+  return undefined
+}
 
 /**
  * Check a condition on the work of a session against the predicates that hold at its place.
@@ -37,6 +65,11 @@ function checkWorkCondition(
       nearest: `A condition on the work holds ${known.join(", ")}.`,
       wayOut: `Name at least one predicate in the condition of ${where}.`,
     })
+  }
+  for (const name of known) {
+    if (condition[name] === undefined) continue
+    const fault = faultOfValue(name, condition[name])
+    if (fault) problems.push({ cause: `the ${name} of ${where} is ${JSON.stringify(condition[name])}, and ${fault.cause}`, wayOut: fault.wayOut })
   }
   const unknown = Object.keys(condition).filter((name) => !known.includes(name))
   if (unknown.length > 0) {
@@ -114,6 +147,7 @@ export function checkTrigger(trigger: unknown, where: string, problems: Rizzdeck
     })
     return
   }
+  checkAllowedKeys(trigger, ["when", "any", "followUpAction"], `the trigger of ${where}`, problems)
   checkWorkCondition(trigger["when"], `the trigger of ${where}`, RIZZDECK_WORK_CONDITIONS, problems)
   const alternatives = trigger["any"]
   if (Array.isArray(alternatives)) {
@@ -142,4 +176,10 @@ export function checkUntil(until: unknown, where: string, problems: RizzdeckProb
     return
   }
   checkWorkCondition(until, `the until of ${where}`, RIZZDECK_WORK_CONDITIONS, problems)
+}
+
+/** Check the optional follow-up check of a skill, reminder, or conditional instruction. */
+export function checkFollowUpCheck(followUpCheck: unknown, where: string, problems: RizzdeckProblem[]): void {
+  if (followUpCheck === undefined) return
+  checkWorkCondition(followUpCheck, `the followUpCheck of ${where}`, RIZZDECK_FOLLOW_UP_CONDITIONS, problems)
 }

@@ -6,10 +6,50 @@
  */
 import { isPlainObject } from "@cmoniq/cmoniq-config"
 import type { RizzdeckProblem } from "./errors.js"
-import { checkNoCadence, checkPriority, checkPriorityWhen, checkText, checkWhen } from "./validate-checks.js"
+import {
+  checkAllowedKeys,
+  checkCallout,
+  checkNoCadence,
+  checkPriority,
+  checkPriorityWhen,
+  checkText,
+  checkWhen,
+} from "./validate-checks.js"
 import type { SectionsOfSkills } from "./validate-skills.js"
-import { checkSituation, checkTrigger, checkUntil } from "./validate-work-conditions.js"
+import { checkFollowUpCheck, checkSituation, checkTrigger, checkUntil } from "./validate-work-conditions.js"
 import type { Rizzdeck } from "./types.js"
+
+const REMINDER_ALLOWED_KEYS = [
+  "id",
+  "title",
+  "purpose",
+  "situation",
+  "triggers",
+  "when",
+  "on",
+  "priority",
+  "priorityWhen",
+  "trigger",
+  "until",
+  "followUpCheck",
+  "forms",
+  "standaloneFallback",
+] as const
+
+const INSTRUCTION_ALLOWED_KEYS = [
+  "id",
+  "label",
+  "purpose",
+  "when",
+  "on",
+  "priority",
+  "priorityWhen",
+  "trigger",
+  "until",
+  "followUpCheck",
+  "forms",
+  "standaloneFallback",
+] as const
 
 /** Check the three forms of a prompt and the file of the full form. */
 function checkForms(
@@ -26,6 +66,7 @@ function checkForms(
     })
     return
   }
+  checkAllowedKeys(forms, ["fullFile", "brief", "nudge"], `the forms of ${where}`, problems)
   const fullFile = forms["fullFile"]
   if (typeof fullFile !== "string" || fullFile.length === 0) {
     problems.push({
@@ -63,6 +104,8 @@ function checkFallback(
     })
     return
   }
+  checkAllowedKeys(fallback, ["skill", "section", "callout"], `the standaloneFallback of ${where}`, problems)
+  checkCallout(fallback["callout"], `the standaloneFallback of ${where}`, problems)
   const skill = fallback["skill"]
   const section = fallback["section"]
   if (typeof skill !== "string" || skill.length === 0 || typeof section !== "string" || section.length === 0) {
@@ -129,6 +172,13 @@ export function checkPrompts(
         })
         return
       }
+      checkAllowedKeys(
+        prompt,
+        kind === "reminder" ? REMINDER_ALLOWED_KEYS : INSTRUCTION_ALLOWED_KEYS,
+        where,
+        problems,
+        ["cadence"],
+      )
       checkText(prompt["id"], where, "id", problems)
       checkText(prompt[titleKey], where, titleKey, problems)
       if (prompt["purpose"] !== undefined && typeof prompt["purpose"] !== "string") {
@@ -145,6 +195,7 @@ export function checkPrompts(
       if (kind === "reminder") checkSituation(prompt, where, problems)
       checkTrigger(prompt["trigger"], where, problems)
       checkUntil(prompt["until"], where, problems)
+      checkFollowUpCheck(prompt["followUpCheck"], where, problems)
       checkForms(prompt["forms"], where, problems, deck.files)
       checkFallback(prompt["standaloneFallback"], where, problems, sectionsOfSkills)
     })

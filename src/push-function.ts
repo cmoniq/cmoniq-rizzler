@@ -17,6 +17,7 @@ import {
   type CmoniqToolEntry,
 } from "@cmoniq/cmoniq-config"
 import { loadRizzdeck } from "./load-rizzdeck.js"
+import { validateRizzdeck } from "./validate-rizzdeck.js"
 import { getLogger } from "./logger.js"
 import { checkPushReport, valueOf, PUSH_REPORT_SCHEMA, type PushRizzplayReport } from "./push-report.js"
 import { pushRizzplaysOfTool } from "./rizzplay-store.js"
@@ -99,6 +100,7 @@ export function pushRizzplay(input: PushRizzplayInput): PushRizzplayReport {
   }
   const deckFolder = resolve(base, namedFolder)
   const deck = input.deck ?? loadRizzdeck(deckFolder)
+  validateRizzdeck(deck)
   const configFiles = [...(input.configFiles ?? configFilesOf(entry))].map((file) => resolve(base, file))
   const missing = configFiles.filter((file) => !existsSync(file))
   if (missing.length > 0) {

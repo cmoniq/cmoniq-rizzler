@@ -79,9 +79,9 @@ const rizzplay = compileRizzplay(deck, context)
 
 ## Rizzdeck structure and conditions
 
-A rizzdeck contains `rizzdeck.json` (`schemaVersion: 1`, `tool`, `version`, `skills[]`, optional `configDefaults`, `conditions`, `reminders`, `conditionalInstructions`) and shared Markdown slice files under `slices/`. Each skill defines `id`, `title`, `description`, `sections`, and its `rizzplay` metadata so every deck compiles cleanly to both native `SKILL.md` files and rizzplays.
+A rizzdeck contains `rizzdeck.json` (`schemaVersion: 1`, `tool`, `version`, `skills[]`, optional `configDefaults`, `conditions`, `reminders`, `conditionalInstructions`) and shared Markdown slice files under `slices/`. Each skill defines `id`, `title`, `description`, `sections`, and its `rizzplay` metadata (including optional history-observable `followUpCheck` conditions `tools`, `pathContains`, and `commandMatches` on `skill.rizzplay`, reminders, and conditional instructions) so every deck compiles cleanly to both native `SKILL.md` files and rizzplays.
 
-Conditions evaluate dotted paths under `config`, `tools`, or `target` using `all`, `any`, `not`, `eq`, `neq`, `in`, `exists`, and `condition` references.
+Conditions evaluate dotted paths under `config`, `tools`, or `target` using `all`, `any`, `not`, `eq`, `neq`, `in`, `exists`, and `condition` references. Validation rejects unknown fields at every object level of `rizzdeck.json`, missing slice files, undefined or cyclic conditions, and invalid work or `followUpCheck` predicates in one refusal while writing zero files.
 
 ## CLI
 

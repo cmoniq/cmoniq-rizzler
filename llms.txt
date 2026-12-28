@@ -1,11 +1,13 @@
-# @cmoniq/cmoniq-rizzler
+<!-- generated: public-kit.llms-header -->
+# rizzler (@cmoniq/cmoniq-rizzler)
 
 > Author agent instructions once — every IDE receives each skill once, without touching user-authored skills.
 
-Single-source rizzdeck compiler turning `rizzdeck/` sources into native IDE `SKILL.md` files and read-only `rizzstructions` rizzplays.
+Single-source rizzdeck compiler for native IDE skills and rizzplays.
 
 ## Entry points
-- [README](README.md): Install, TypeScript API, rizzdeck schema, condition operators, and CLI reference.
+- [README](README.md): Install, usage, and TypeScript API.
+<!-- /generated -->
 
 ## TypeScript API
 - `loadRizzdeck`, `validateRizzdeck`, `resolveRizzdeckContext`: Load, validate, and build compilation context for a rizzdeck.

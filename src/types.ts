@@ -90,6 +90,20 @@ export const RIZZDECK_WORK_CONDITIONS = [
   "contractPhases",
 ] as const satisfies readonly (keyof RizzdeckWorkCondition)[]
 
+/** The history-observable work condition proving the follow-up action of a prompt was carried out. */
+export interface RizzdeckFollowUpCheck {
+  readonly tools?: readonly string[]
+  readonly pathContains?: readonly string[]
+  readonly commandMatches?: string
+}
+
+/** The conditions that the optional followUpCheck of a prompt may name. */
+export const RIZZDECK_FOLLOW_UP_CONDITIONS = [
+  "tools",
+  "pathContains",
+  "commandMatches",
+] as const satisfies readonly (keyof RizzdeckFollowUpCheck)[]
+
 /** The ends of an activation window that need no condition. */
 export const RIZZDECK_WINDOW_ENDS = ["step-end", "turn-end", "scope-end"] as const
 
@@ -159,6 +173,7 @@ export interface RizzdeckRizzplay {
   readonly priority: RizzdeckPriority
   readonly priorityWhen?: RizzdeckPriorityWhen
   readonly triggers?: readonly RizzdeckTrigger[]
+  readonly followUpCheck?: RizzdeckFollowUpCheck
   readonly forms: { readonly brief: string; readonly nudge: string }
   readonly briefParts?: readonly RizzdeckDescriptionPart[]
 }
@@ -212,6 +227,7 @@ export interface RizzdeckReminder {
   readonly priorityWhen?: RizzdeckPriorityWhen
   readonly trigger?: RizzdeckTriggerWindow
   readonly until?: RizzdeckUntil
+  readonly followUpCheck?: RizzdeckFollowUpCheck
   readonly forms: RizzdeckForms
   readonly standaloneFallback?: RizzdeckStandaloneFallback
 }
@@ -227,9 +243,13 @@ export interface RizzdeckConditionalInstruction {
   readonly priorityWhen?: RizzdeckPriorityWhen
   readonly trigger?: RizzdeckTriggerWindow
   readonly until?: RizzdeckUntil
+  readonly followUpCheck?: RizzdeckFollowUpCheck
   readonly forms: RizzdeckForms
   readonly standaloneFallback?: RizzdeckStandaloneFallback
 }
+
+/** Non-enumerable key storing the raw top-level keys read from `rizzdeck.json` for schema validation. */
+export const RIZZDECK_DOCUMENT_KEYS = Symbol("rizzdeckDocumentKeys")
 
 /** A rizzdeck: the schema, the conditions and the files the deck refers to. */
 export interface Rizzdeck {

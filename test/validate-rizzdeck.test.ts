@@ -1,9 +1,11 @@
 import { strict as assert } from "node:assert"
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { test } from "node:test"
+import { runRizzler } from "../src/cli.js"
 import { loadRizzdeck } from "../src/load-rizzdeck.js"
+import { installDeckSkills } from "../src/skill-install.js"
 import { validateRizzdeck } from "../src/validate-rizzdeck.js"
 import type { Rizzdeck } from "../src/types.js"
 import { fixtureFolder } from "./fixture-path.js"
@@ -289,4 +291,161 @@ test("a trigger of a deck with alternatives holds together", () => {
   })
 
   validateRizzdeck(deck)
+})
+
+test("unknown fields at every object level of rizzdeck.json are refused in one refusal alongside missing slices, undefined conditions, and cycles", () => {
+  const document: Record<string, unknown> = {
+    schemaVersion: 1,
+    tool: "nothing",
+    version: "1.0.0",
+    bogusRoot: true,
+    files: { illegal: "yes" },
+    conditions: {
+      loopA: { condition: { name: "loopB", extraCond: 1 }, extraOuter: 1 },
+      loopB: { condition: { name: "loopA" } },
+      checkEq: { eq: { path: "config.a", value: 1, extraEq: 1 } },
+      checkIn: { in: { path: "config.b", values: ["x"], extraIn: 1 } },
+      checkExists: { exists: { path: "config.c", extraExists: 1 } },
+    },
+    skills: [
+      {
+        id: "use-nothing",
+        title: "Using nothing",
+        bogusSkill: true,
+        when: { condition: { name: "missingCondition" } },
+        description: {
+          base: "Nothing at all.",
+          bogusDesc: 1,
+          activeParts: [{ when: { condition: { name: "checkEq" } }, text: "Part.", bogusActivePart: 1 }],
+        },
+        rizzplay: {
+          priority: "normal",
+          bogusRizzplay: 1,
+          priorityWhen: { when: { condition: { name: "checkEq" } }, priority: "high", bogusPriorityWhen: 1 },
+          forms: { brief: "B.", nudge: "N.", bogusRizzplayForm: 1 },
+          briefParts: [{ when: { condition: { name: "checkEq" } }, text: "More.", bogusBriefPart: 1 }],
+        },
+        sections: [
+          {
+            id: "commands",
+            bogusSection: 1,
+            slices: [
+              {
+                file: "slices/missing.md",
+                bogusSlice: 1,
+                emphasis: [{ callout: "note", bogusEmphasis: 1 }],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    reminders: [
+      {
+        id: "rem-1",
+        title: "Reminder 1",
+        bogusReminder: 1,
+        trigger: { when: { tools: ["bash"] }, followUpAction: "Do it.", bogusReminderTrigger: 1 },
+        forms: { fullFile: "files/rem.md", brief: "B.", nudge: "N.", bogusReminderForm: 1 },
+        standaloneFallback: { skill: "use-nothing", section: "commands", callout: "note", bogusReminderFallback: 1 },
+      },
+    ],
+    conditionalInstructions: [
+      {
+        id: "ci-1",
+        label: "Instruction 1",
+        on: "tool.after",
+        bogusInstruction: 1,
+        priorityWhen: { when: { condition: { name: "checkEq" } }, priority: "high", bogusCiPriorityWhen: 1 },
+        trigger: { when: { tools: ["bash"] }, followUpAction: "Check it.", bogusCiTrigger: 1 },
+        forms: { fullFile: "files/ci.md", brief: "B.", nudge: "N.", bogusCiForm: 1 },
+        standaloneFallback: { skill: "use-nothing", section: "commands", bogusCiFallback: 1 },
+      },
+    ],
+  }
+  const deck = deckOf(document, { "files/rem.md": "Full rem.", "files/ci.md": "Full ci." })
+
+  assert.throws(
+    () => validateRizzdeck(deck),
+    (error: Error) => {
+      const expected = [
+        "bogusRoot",
+        "files",
+        "extraCond",
+        "extraOuter",
+        "extraEq",
+        "extraIn",
+        "extraExists",
+        "bogusSkill",
+        "bogusDesc",
+        "bogusActivePart",
+        "bogusRizzplay",
+        "bogusPriorityWhen",
+        "bogusRizzplayForm",
+        "bogusBriefPart",
+        "bogusSection",
+        "bogusSlice",
+        "bogusEmphasis",
+        "bogusReminder",
+        "bogusReminderTrigger",
+        "bogusReminderForm",
+        "bogusReminderFallback",
+        "bogusInstruction",
+        "bogusCiPriorityWhen",
+        "bogusCiTrigger",
+        "bogusCiForm",
+        "bogusCiFallback",
+        'names the file "slices/missing.md"',
+        'names the condition "missingCondition"',
+        "form a cycle: loopA -> loopB -> loopA",
+      ]
+      for (const token of expected) {
+        assert.ok(error.message.includes(token), `expected refusal to mention ${token}:\n${error.message}`)
+      }
+      return true
+    },
+  )
+})
+
+test("a refused compile or install writes zero files to disk (SRQ-RZL-002)", () => {
+  const folder = mkdtempSync(join(tmpdir(), "rizzler-zero-write-"))
+  const deckDir = join(folder, "deck")
+  const skillsOut = join(folder, "skills-out")
+  const rizzplayOut = join(folder, "rizzplay-out", "nothing.json")
+  const targetDir = join(folder, "target-out")
+  mkdirSync(join(deckDir, "slices"), { recursive: true })
+  writeFileSync(join(deckDir, "slices", "commands.md"), "Run nothing.\n", "utf8")
+
+  const broken = baseDeck()
+  broken["unknownField"] = "nope"
+  const skill = (broken["skills"] as Record<string, unknown>[])[0]!
+  ;(skill["rizzplay"] as Record<string, unknown>)["followUpCheck"] = { outputMatches: "not-allowed" }
+  writeFileSync(join(deckDir, "rizzdeck.json"), JSON.stringify(broken), "utf8")
+
+  let stdout = ""
+  let stderr = ""
+  const exitCode = runRizzler(
+    ["compile", deckDir, "--skills", skillsOut, "--rizzplay", rizzplayOut],
+    {
+      out: (text) => {
+        stdout += text
+      },
+      err: (text) => {
+        stderr += text
+      },
+    },
+  )
+
+  assert.equal(exitCode, 1)
+  assert.equal(stdout, "")
+  assert.match(stderr, /unknownField/)
+  assert.match(stderr, /outputMatches/)
+  assert.equal(existsSync(skillsOut), false, "refused compile must not create skills output dir")
+  assert.equal(existsSync(rizzplayOut), false, "refused compile must not write rizzplay file")
+  assert.equal(existsSync(dirname(rizzplayOut)), false, "refused compile must not create rizzplay parent dir")
+
+  const deck = loadRizzdeck(deckDir)
+  assert.throws(() => installDeckSkills({ deck, targets: [{ id: "test", dir: targetDir }] }), /REFUSED:/)
+  assert.equal(existsSync(targetDir), false, "refused installDeckSkills must not create target dir")
+  assert.deepEqual(readdirSync(folder).sort(), ["deck"])
 })

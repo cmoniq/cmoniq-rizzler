@@ -8,6 +8,7 @@
 import { isPlainObject } from "@cmoniq/cmoniq-config"
 import type { RizzdeckProblem } from "./errors.js"
 import { RIZZDECK_PREDICATE_KINDS } from "./types.js"
+import { checkAllowedKeys } from "./validate-checks.js"
 
 /** The result of the check of one predicate: its problems and the conditions it names. */
 export interface PredicateCheck {
@@ -99,6 +100,7 @@ export function checkPredicate(
   }
 
   const kind = kinds[0] as string
+  checkAllowedKeys(predicate, [kind], `the condition at ${where}`, problems)
   const value = predicate[kind]
 
   if (kind === "all" || kind === "any") {
@@ -134,6 +136,9 @@ export function checkPredicate(
       })
       return { problems, references }
     }
+    const allowed =
+      kind === "exists" ? ["path"] : kind === "in" ? ["path", "values"] : ["path", "value"]
+    checkAllowedKeys(value, allowed, `the ${kind} at ${where}`, problems)
     if (typeof value["path"] !== "string" || value["path"].length === 0) {
       problems.push(badPath(`${where}.${kind}`, kind))
     }
@@ -156,7 +161,16 @@ export function checkPredicate(
     return { problems, references }
   }
 
-  if (!isPlainObject(value) || typeof value["name"] !== "string" || value["name"].length === 0) {
+  if (!isPlainObject(value)) {
+    problems.push({
+      cause: `the condition at ${where} names no condition.`,
+      nearest: "A condition holds the name of a condition of the rizzdeck.",
+      wayOut: `Give the condition at ${where} the name of a condition of the rizzdeck.`,
+    })
+    return { problems, references }
+  }
+  checkAllowedKeys(value, ["name"], `the condition at ${where}`, problems)
+  if (typeof value["name"] !== "string" || value["name"].length === 0) {
     problems.push({
       cause: `the condition at ${where} names no condition.`,
       nearest: "A condition holds the name of a condition of the rizzdeck.",

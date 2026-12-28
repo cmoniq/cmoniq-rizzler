@@ -8,7 +8,36 @@
 import { isPlainObject } from "@cmoniq/cmoniq-config"
 import type { RizzdeckProblem } from "./errors.js"
 import { checkPredicate } from "./validate-predicates.js"
-import { RIZZDECK_PRIORITIES } from "./types.js"
+import { RIZZDECK_CALLOUT_KINDS, RIZZDECK_PRIORITIES } from "./types.js"
+
+/** Refuse every field of an object that the schema of the rizzdeck does not allow at this place. */
+export function checkAllowedKeys(
+  value: Readonly<Record<string, unknown>>,
+  allowed: readonly string[],
+  where: string,
+  problems: RizzdeckProblem[],
+  handledSeparately: readonly string[] = [],
+): void {
+  const unknown = Object.keys(value).filter((key) => !allowed.includes(key) && !handledSeparately.includes(key))
+  if (unknown.length === 0) return
+  const plural = unknown.length > 1
+  problems.push({
+    cause: `${where} holds the unknown field${plural ? "s" : ""} ${unknown.join(", ")}.`,
+    nearest: `The fields allowed at ${where}: ${allowed.join(", ")}.`,
+    wayOut: `Remove ${unknown.join(", ")} from ${where}, or rename ${plural ? "them" : "it"} to an allowed field.`,
+  })
+}
+
+/** Check a callout kind when one is present. */
+export function checkCallout(callout: unknown, where: string, problems: RizzdeckProblem[]): void {
+  if (callout === undefined) return
+  if ((RIZZDECK_CALLOUT_KINDS as readonly string[]).includes(callout as string)) return
+  problems.push({
+    cause: `the callout of ${where} is "${String(callout)}", and it is not a callout.`,
+    nearest: `The callouts: ${RIZZDECK_CALLOUT_KINDS.join(", ")}.`,
+    wayOut: `Use one of the callouts above at ${where}.`,
+  })
+}
 
 /** Check that a value is a text that is not empty. */
 export function checkText(value: unknown, where: string, what: string, problems: RizzdeckProblem[]): void {
@@ -68,6 +97,15 @@ export function checkPriorityWhen(
     })
     return
   }
+  checkAllowedKeys(priorityWhen, ["when", "priority"], `the priorityWhen of ${where}`, problems)
   problems.push(...checkPredicate(priorityWhen["when"], `${where}.priorityWhen.when`, knownConditions).problems)
-  checkPriority(priorityWhen["priority"], `${where}.priorityWhen`, problems)
+  if (priorityWhen["priority"] === undefined) {
+    problems.push({
+      cause: `the priorityWhen of ${where} names no priority.`,
+      nearest: `The priorities: ${RIZZDECK_PRIORITIES.join(", ")}.`,
+      wayOut: `Give the priorityWhen of ${where} one of the priorities above.`,
+    })
+  } else {
+    checkPriority(priorityWhen["priority"], `${where}.priorityWhen`, problems)
+  }
 }

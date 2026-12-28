@@ -29,6 +29,7 @@ import { detectInstalledIdes, skillAreaDir, type AgenticIde } from "@cmoniq/cmon
 import { compileStandaloneSkills } from "./compile-standalone-skills.js"
 import { resolveRizzdeckConfig, type RizzdeckContext } from "./context.js"
 import { loadRizzdeck } from "./load-rizzdeck.js"
+import { validateRizzdeck } from "./validate-rizzdeck.js"
 import { canonicalizePath, isInside, readText, removeSkillFiles } from "./skill-files.js"
 import { sessionSurface } from "./session-surface.js"
 import type { Rizzdeck } from "./types.js"
@@ -151,6 +152,7 @@ export function installToolSkills(input: ToolInstallInput): ToolInstallReport {
     throw new Error(`the tool "${input.tool}" has no rizzdeck: there are no skills to install.`)
   }
   const deck = input.deck ?? loadRizzdeck(deckFolder)
+  validateRizzdeck(deck)
   const configFiles = [...(input.configFiles ?? configFilesOf(entry))]
   const presentConfigFiles = configFiles.filter((file) => existsSync(file))
   const pushFunction = input.pushFunction ?? pushFunctionOf(entry)

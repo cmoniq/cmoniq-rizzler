@@ -2,6 +2,25 @@
 
 All notable changes to `@cmoniq/cmoniq-rizzler` are documented in this file.
 
+## 0.5.0 - 2026-12-28
+
+### Added
+
+- Enforce unknown-field rejection across the rizzdeck schema with strict zero-write refusals when validation fails.
+- Validate and compile optional `followUpCheck` conditions on rizzdeck entries.
+
+### Changed
+
+- Require `@cmoniq/cmoniq-ide-adapter` `^0.14.0`.
+
+### Fixed
+
+- Report predicate values that match never or always as rizzdeck validation errors.
+
+### Documentation
+
+- Document `followUpCheck` and strict zero-write rizzdeck validation in `README.md`.
+
 ## 0.4.1 - 2026-12-26
 
 ### changed

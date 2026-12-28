@@ -10,11 +10,37 @@ import { formatRizzdeckProblems, RizzdeckValidationError, type RizzdeckProblem }
 import { checkPredicate, findConditionCycle } from "./validate-predicates.js"
 import { checkSkills } from "./validate-skills.js"
 import { checkPrompts } from "./validate-prompts.js"
-import { checkText } from "./validate-checks.js"
-import { RIZZDECK_SCHEMA_VERSION, type Rizzdeck } from "./types.js"
+import { checkAllowedKeys, checkText } from "./validate-checks.js"
+import { RIZZDECK_DOCUMENT_KEYS, RIZZDECK_SCHEMA_VERSION, type Rizzdeck } from "./types.js"
+
+const ROOT_ALLOWED_KEYS = [
+  "schemaVersion",
+  "tool",
+  "version",
+  "configDefaults",
+  "conditions",
+  "skills",
+  "reminders",
+  "conditionalInstructions",
+] as const
+
+const ROOT_OBJECT_ALLOWED_KEYS = [...ROOT_ALLOWED_KEYS, "files", "source"] as const
 
 /** Check the header of the deck: the version of the schema, the tool and the version of the tool. */
 function checkHeader(deck: Rizzdeck, problems: RizzdeckProblem[]): void {
+  const documentKeys = (deck as unknown as Record<symbol, unknown>)[RIZZDECK_DOCUMENT_KEYS]
+  const rawRecord: Record<string, unknown> = {}
+  if (Array.isArray(documentKeys)) {
+    for (const key of documentKeys) {
+      if (typeof key === "string") rawRecord[key] = true
+    }
+  }
+  for (const key of Object.keys(deck)) {
+    if (!ROOT_OBJECT_ALLOWED_KEYS.includes(key as (typeof ROOT_OBJECT_ALLOWED_KEYS)[number])) {
+      rawRecord[key] = true
+    }
+  }
+  checkAllowedKeys(rawRecord, ROOT_ALLOWED_KEYS, "the rizzdeck", problems)
   if (deck.schemaVersion !== RIZZDECK_SCHEMA_VERSION) {
     problems.push({
       cause: `the schemaVersion of the rizzdeck is ${String(deck.schemaVersion)}, and this library reads version ${RIZZDECK_SCHEMA_VERSION}.`,

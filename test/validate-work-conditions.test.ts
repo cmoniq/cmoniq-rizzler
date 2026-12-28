@@ -25,6 +25,13 @@ const EVERY_CONDITION: Json = {
 /** The conditions of the trigger of a skill: the phase belongs to the request contract, not to the work. */
 const { contractPhases: _phase, ...EVERY_CONDITION_OF_A_SKILL } = EVERY_CONDITION
 
+/** The history-observable conditions allowed in an optional followUpCheck. */
+const EVERY_FOLLOW_UP_CONDITION: Json = {
+  tools: ["bash"],
+  pathContains: ["src/"],
+  commandMatches: "npm test",
+}
+
 /** Where a deck may name conditions on the work, and which ones hold there. */
 interface Place {
   readonly name: string
@@ -47,6 +54,9 @@ const PLACES: readonly Place[] = [
   { name: "the situation of a reminder", where: "the reminder at 0.triggers[0]", known: EVERY_CONDITION, put: (deck, conditions) => Object.assign(deck.reminders[0]!, { situation: "you run the tests", triggers: [conditions] }) },
   { name: "the trigger of a conditional instruction", where: "the trigger of the conditional instruction at 0", known: EVERY_CONDITION, put: (deck, conditions) => (deck.conditionalInstructions[0]!["trigger"] = { when: conditions, followUpAction: "Do it." }) },
   { name: "the until of a conditional instruction", where: "the until of the conditional instruction at 0", known: EVERY_CONDITION, put: (deck, conditions) => (deck.conditionalInstructions[0]!["until"] = conditions) },
+  { name: "the followUpCheck of a skill", where: "the followUpCheck of the skill at skills[0].rizzplay", known: EVERY_FOLLOW_UP_CONDITION, put: (deck, conditions) => (deck.skills[0]!.rizzplay["followUpCheck"] = conditions) },
+  { name: "the followUpCheck of a reminder", where: "the followUpCheck of the reminder at 0", known: EVERY_FOLLOW_UP_CONDITION, put: (deck, conditions) => (deck.reminders[0]!["followUpCheck"] = conditions) },
+  { name: "the followUpCheck of a conditional instruction", where: "the followUpCheck of the conditional instruction at 0", known: EVERY_FOLLOW_UP_CONDITION, put: (deck, conditions) => (deck.conditionalInstructions[0]!["followUpCheck"] = conditions) },
 ]
 
 /** A deck that holds together, with one prompt of every kind. */
@@ -97,6 +107,22 @@ test("the trigger of a skill does not know the phase of the request contract", (
   assert.match(refusal, /names contractPhases, which is no predicate/)
 })
 
+test("followUpCheck accepts only history-observable conditions (tools, pathContains, commandMatches)", () => {
+  for (const place of PLACES.slice(6)) {
+    for (const disallowed of [
+      { outputMatches: "ok" },
+      { promptMatches: "fix" },
+      { requestMatches: "fix" },
+      { contractPhases: ["validated"] },
+    ]) {
+      const key = Object.keys(disallowed)[0]!
+      const refusal = refusalOf((deck) => place.put(deck, disallowed))
+      assert.ok(refusal.includes(place.where), `${place.name} names place: ${refusal}`)
+      assert.match(refusal, new RegExp(`names ${key}, which is no predicate`))
+    }
+  }
+})
+
 test("an until may be one of the three ends of a window, and no other word", () => {
   const until = (end: string) => refusalOf((deck) => (deck.conditionalInstructions[0]!["until"] = end))
   for (const end of ["step-end", "turn-end", "scope-end"]) assert.equal(until(end), "")
@@ -138,4 +164,22 @@ test("a reminder with a situation needs a trigger that brings it, and nothing el
   assert.match(refusal({ situation: " ", triggers }), /the situation of the reminder at 0 is not a text/)
   assert.match(refusal({ triggers }), /the reminder at 0 names triggers and no situation/)
   assert.match(refusal({ situation, triggers, trigger: { when: triggers[0], followUpAction: "Do it." } }), /names a situation and an activation window/)
+})
+
+test("a value that matches never or always is refused at every place, with the value and the way out", () => {
+  const values: readonly (readonly [Json, RegExp])[] = [
+    [{ commandMatches: "git push(" }, /the commandMatches of PLACE is "git push\(", and that is no regular expression, so it matches never \(.+\)\.[\s\S]*Fix: Write a pattern that compiles/],
+    [{ commandMatches: "" }, /the commandMatches of PLACE is "", and an empty pattern matches every text\.[\s\S]*Fix: Write the pattern/],
+    [{ commandMatches: ["npm test"] }, /the commandMatches of PLACE is \["npm test"\], and that is not a pattern\./],
+    [{ tools: [] }, /the tools of PLACE is \[\], and an empty list matches every moment\.[\s\S]*Fix: Name at least one word/],
+    [{ pathContains: [""] }, /the pathContains of PLACE is \[""\], and an empty word matches every moment\.[\s\S]*Fix: Take the empty word out/],
+    [{ tools: "bash" }, /the tools of PLACE is "bash", and that is not a list of words\./],
+  ]
+  const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  for (const { where, put } of PLACES) {
+    for (const [conditions, refusal] of values) {
+      const answer = refusalOf((deck) => put(deck, conditions))
+      assert.match(answer, new RegExp(refusal.source.replace("PLACE", `.*${literal(where)}`)), `${where}: ${answer}`)
+    }
+  }
 })

@@ -8,9 +8,9 @@
 import { isPlainObject } from "@cmoniq/cmoniq-config"
 import type { RizzdeckProblem } from "./errors.js"
 import { checkPredicate } from "./validate-predicates.js"
-import { checkPriority, checkPriorityWhen, checkText, checkWhen } from "./validate-checks.js"
-import { checkTriggers } from "./validate-work-conditions.js"
-import { RIZZDECK_CALLOUT_KINDS, RIZZDECK_SKILL_CONDITIONS, type Rizzdeck } from "./types.js"
+import { checkAllowedKeys, checkCallout, checkPriority, checkPriorityWhen, checkText, checkWhen } from "./validate-checks.js"
+import { checkFollowUpCheck, checkTriggers } from "./validate-work-conditions.js"
+import { RIZZDECK_SKILL_CONDITIONS, type Rizzdeck } from "./types.js"
 
 /** The sections of every skill of the deck, by the name of the skill. */
 export type SectionsOfSkills = Map<string, Set<string>>
@@ -30,6 +30,7 @@ function checkDescription(
     })
     return
   }
+  checkAllowedKeys(description, ["base", "activeParts"], `the description of ${where}`, problems)
   checkText(description["base"], where, "base text", problems)
   const parts = description["activeParts"]
   if (parts === undefined) return
@@ -51,6 +52,7 @@ function checkDescription(
       })
       return
     }
+    checkAllowedKeys(part, ["when", "text"], place, problems)
     problems.push(...checkPredicate(part["when"], `${place}.when`, knownConditions).problems)
     checkText(part["text"], place, "text", problems)
   })
@@ -79,9 +81,23 @@ function checkRizzplay(
     })
     return
   }
+  checkAllowedKeys(
+    rizzplay,
+    ["always", "priority", "priorityWhen", "triggers", "followUpCheck", "forms", "briefParts"],
+    `${where}.rizzplay`,
+    problems,
+  )
+  if (rizzplay["always"] !== undefined && typeof rizzplay["always"] !== "boolean") {
+    problems.push({
+      cause: `the always of ${where}.rizzplay is not a boolean.`,
+      nearest: "The always flag of a rizzplay is true or false.",
+      wayOut: `Write the always of ${where}.rizzplay as true or false.`,
+    })
+  }
   checkPriority(rizzplay["priority"], `${where}.rizzplay`, problems)
   checkPriorityWhen(rizzplay["priorityWhen"], `${where}.rizzplay`, problems, knownConditions)
   checkTriggers(rizzplay["triggers"], `${where}.rizzplay`, RIZZDECK_SKILL_CONDITIONS, problems)
+  checkFollowUpCheck(rizzplay["followUpCheck"], `${where}.rizzplay`, problems)
   const forms = rizzplay["forms"]
   if (!isPlainObject(forms)) {
     problems.push({
@@ -91,6 +107,7 @@ function checkRizzplay(
     })
     return
   }
+  checkAllowedKeys(forms, ["brief", "nudge"], `the forms of ${where}.rizzplay`, problems)
   checkText(forms["brief"], `${where}.rizzplay`, "brief", problems)
   checkText(forms["nudge"], `${where}.rizzplay`, "nudge", problems)
   const briefParts = rizzplay["briefParts"]
@@ -113,6 +130,7 @@ function checkRizzplay(
       })
       return
     }
+    checkAllowedKeys(part, ["when", "text"], place, problems)
     problems.push(...checkPredicate(part["when"], `${place}.when`, knownConditions).problems)
     checkText(part["text"], place, "text", problems)
   })
@@ -144,6 +162,7 @@ function checkEmphasis(
       })
       return
     }
+    checkAllowedKeys(entry, ["when", "prefix", "callout"], place, problems)
     checkWhen(entry["when"], place, problems, knownConditions)
     if (entry["prefix"] !== undefined && typeof entry["prefix"] !== "string") {
       problems.push({
@@ -152,14 +171,7 @@ function checkEmphasis(
         wayOut: `Write the prefix of ${place} as a text.`,
       })
     }
-    const callout = entry["callout"]
-    if (callout !== undefined && !(RIZZDECK_CALLOUT_KINDS as readonly string[]).includes(callout as string)) {
-      problems.push({
-        cause: `the callout of ${place} is "${String(callout)}", and it is not a callout.`,
-        nearest: `The callouts: ${RIZZDECK_CALLOUT_KINDS.join(", ")}.`,
-        wayOut: `Use one of the callouts above at ${place}.`,
-      })
-    }
+    checkCallout(entry["callout"], place, problems)
   })
 }
 
@@ -189,6 +201,7 @@ function checkSlices(
       })
       return
     }
+    checkAllowedKeys(slice, ["file", "when", "emphasis", "triggers"], place, problems)
     const file = slice["file"]
     if (typeof file !== "string" || file.length === 0) {
       problems.push({
@@ -239,6 +252,14 @@ export function checkSkills(
       })
       return
     }
+    checkAllowedKeys(skill, ["id", "when", "license", "title", "description", "rizzplay", "sections"], where, problems)
+    if (skill["license"] !== undefined && typeof skill["license"] !== "string") {
+      problems.push({
+        cause: `the license of ${where} is not a text.`,
+        nearest: "A license is a text, e.g. \"Apache-2.0\".",
+        wayOut: `Write the license of ${where} as a text.`,
+      })
+    }
     const id = skill["id"]
     if (typeof id !== "string" || id.length === 0) {
       problems.push({
@@ -278,6 +299,14 @@ export function checkSkills(
             wayOut: `Write the section at ${place} as an object with an id.`,
           })
           return
+        }
+        checkAllowedKeys(section, ["id", "heading", "when", "slices"], place, problems)
+        if (section["heading"] !== undefined && typeof section["heading"] !== "string") {
+          problems.push({
+            cause: `the heading of ${place} is not a text.`,
+            nearest: "A heading is a text.",
+            wayOut: `Write the heading of ${place} as a text.`,
+          })
         }
         const sectionId = section["id"]
         if (typeof sectionId !== "string" || sectionId.length === 0) {

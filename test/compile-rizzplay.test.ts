@@ -207,3 +207,40 @@ test("the hash of the inputs changes with the context", () => {
 test("the rizzplay of the same deck and the same context is the same", () => {
   assert.deepEqual(compileRizzplay(DECK, LOCAL), compileRizzplay(DECK, LOCAL))
 })
+
+test("followUpCheck on skills, reminders, and conditional instructions travels into the rizzplay and changes inputHash", () => {
+  const skillCheck = { tools: ["bash"], commandMatches: "rattorney\\s+land" }
+  const reminderCheck = { commandMatches: "rattorney\\s+memory\\s+search" }
+  const instructionCheck = { pathContains: ["src/"], commandMatches: "npm\\s+test" }
+  const base = compileRizzplay(DECK, OFFLINE)
+  const deckWithFollowUp: Rizzdeck = {
+    ...DECK,
+    files: { ...DECK.files, "files/check-tests.md": "Run tests after editing source." },
+    skills: DECK.skills.map((skill) =>
+      skill.id === "commits" ? { ...skill, rizzplay: { ...skill.rizzplay, followUpCheck: skillCheck } } : skill,
+    ),
+    reminders: (DECK.reminders ?? []).map((reminder) =>
+      reminder.id === "memory-recall" ? { ...reminder, followUpCheck: reminderCheck } : reminder,
+    ),
+    conditionalInstructions: [
+      ...(DECK.conditionalInstructions ?? []),
+      {
+        id: "run-tests",
+        label: "Run tests",
+        on: "tool.after",
+        trigger: { when: { pathContains: ["src/"] }, followUpAction: "Run npm test." },
+        until: "turn-end",
+        followUpCheck: instructionCheck,
+        forms: { fullFile: "files/check-tests.md", brief: "Run npm test.", nudge: "Run npm test." },
+      },
+    ],
+  }
+
+  const compiled = compileRizzplay(deckWithFollowUp, OFFLINE)
+  assert.notEqual(compiled.inputHash, base.inputHash)
+  assert.deepEqual(compiled.skills.find((s) => s.id === "commits")?.followUpCheck, skillCheck)
+  assert.equal("followUpCheck" in compiled.skills.find((s) => s.id === "use-rattorney")!, false)
+  assert.deepEqual(compiled.reminders.find((r) => r.id === "memory-recall")?.followUpCheck, reminderCheck)
+  assert.equal("followUpCheck" in compiled.reminders.find((r) => r.id === "offline-mode")!, false)
+  assert.deepEqual(compiled.conditionalInstructions.find((c) => c.id === "run-tests")?.followUpCheck, instructionCheck)
+})
