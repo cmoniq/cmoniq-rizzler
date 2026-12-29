@@ -21,8 +21,9 @@ import {
   cmoniqToolsPath,
   readCmoniqToolsRegistry,
   upsertCmoniqToolEntry,
+  type CmoniqPushFunction,
 } from "@cmoniq/cmoniq-config"
-import { detectInstalledIdes, skillAreaDir, type AgenticIde } from "@cmoniq/cmoniq-ide-adapter"
+import { detectEnabledIdes, skillAreaDir, type AgenticIde } from "@cmoniq/cmoniq-ide-adapter"
 import { compileStandaloneSkills } from "./compile-standalone-skills.js"
 import { resolveRizzdeckConfig, type RizzdeckContext } from "./context.js"
 import { loadRizzdeck } from "./load-rizzdeck.js"
@@ -54,6 +55,8 @@ export interface ToolSyncInput {
   readonly deckFolder?: string
   /** The config files of the tool; the entry of the tool names them when they are not given. */
   readonly configFiles?: readonly string[]
+  /** The push function of the tool; without one the entry keeps what it already names. */
+  readonly pushFunction?: CmoniqPushFunction
   /** The IDEs the skills are filled for; without them the IDEs installed on the machine. */
   readonly ides?: readonly AgenticIde[]
   /** The environment of the machine. */
@@ -137,7 +140,7 @@ export function syncToolSkills(input: ToolSyncInput): ToolSyncReport {
   const deck = input.deck ?? loadRizzdeck(deckFolder)
   const configFiles = [...(input.configFiles ?? configFilesOf(entry))]
   const presentConfigFiles = configFiles.filter((file) => existsSync(file))
-  const ides = input.ides ?? detectInstalledIdes(env)
+  const ides = input.ides ?? detectEnabledIdes(env, input.tool)
   const tools = input.tools ?? registry.tools
   const config = input.config ?? resolveRizzdeckConfig(deck, presentConfigFiles)
   const recorded = nativeSkillsOf(entry)
@@ -290,7 +293,7 @@ export function syncToolSkills(input: ToolSyncInput): ToolSyncReport {
     const next = recordOf(entry, {
       deckFolder,
       configFiles,
-      pushFunction: pushFunctionOf(entry),
+      pushFunction: input.pushFunction ?? pushFunctionOf(entry),
       nativeSkills: [...owned],
       rizzplays,
       inputsHash: hash,

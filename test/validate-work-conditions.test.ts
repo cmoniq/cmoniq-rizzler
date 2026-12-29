@@ -19,11 +19,12 @@ const EVERY_CONDITION: Json = {
   outputMatches: "failed",
   promptMatches: "deploy",
   requestMatches: "\\bbugs?\\b",
+  namesPath: ["src/api/"],
   contractPhases: ["validated"],
 }
 
-/** The conditions of the trigger of a skill: the phase belongs to the request contract, not to the work. */
-const { contractPhases: _phase, ...EVERY_CONDITION_OF_A_SKILL } = EVERY_CONDITION
+/** The conditions of the trigger of a skill: a phase belongs to the request contract, a named path to an instruction. */
+const { contractPhases: _phase, namesPath: _named, ...EVERY_CONDITION_OF_A_SKILL } = EVERY_CONDITION
 
 /** The history-observable conditions allowed in an optional followUpCheck. */
 const EVERY_FOLLOW_UP_CONDITION: Json = {
@@ -105,9 +106,10 @@ for (const { name, where, known, put } of PLACES) {
   })
 }
 
-test("the trigger of a skill does not know the phase of the request contract", () => {
-  const refusal = refusalOf((deck) => PLACES[0]!.put(deck, { contractPhases: ["validated"] }))
-  assert.match(refusal, /names contractPhases, which is no predicate/)
+test("the trigger of a skill knows neither the phase of the request contract nor a named path", () => {
+  const refusalFor = (conditions: Json) => refusalOf((deck) => PLACES[0]!.put(deck, conditions))
+  assert.match(refusalFor({ contractPhases: ["validated"] }), /names contractPhases, which is no predicate/)
+  assert.match(refusalFor({ namesPath: ["src/api/"] }), /names namesPath, which is no predicate/)
 })
 
 test("followUpCheck accepts only history-observable conditions (tools, pathContains, commandMatches)", () => {

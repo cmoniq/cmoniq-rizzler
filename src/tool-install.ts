@@ -25,7 +25,7 @@ import {
   type CmoniqToolEntry,
   type CmoniqToolsRegistry,
 } from "@cmoniq/cmoniq-config"
-import { detectInstalledIdes, skillAreaDir, type AgenticIde } from "@cmoniq/cmoniq-ide-adapter"
+import { detectEnabledIdes, skillAreaDir, type AgenticIde } from "@cmoniq/cmoniq-ide-adapter"
 import { compileStandaloneSkills } from "./compile-standalone-skills.js"
 import { resolveRizzdeckConfig, type RizzdeckContext } from "./context.js"
 import { loadRizzdeck } from "./load-rizzdeck.js"
@@ -157,7 +157,7 @@ export function installToolSkills(input: ToolInstallInput): ToolInstallReport {
   const configFiles = [...(input.configFiles ?? configFilesOf(entry))]
   const presentConfigFiles = configFiles.filter((file) => existsSync(file))
   const pushFunction = input.pushFunction ?? pushFunctionOf(entry)
-  const ides = input.ides ?? detectInstalledIdes(env)
+  const ides = input.ides ?? detectEnabledIdes(env, input.tool)
   const tools = input.tools ?? registry.tools
   const config = input.config ?? resolveRizzdeckConfig(deck, presentConfigFiles)
   const recorded = nativeSkillsOf(entry)

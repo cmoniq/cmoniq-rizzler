@@ -148,6 +148,7 @@ test("rizzler init --yes adds rizzler to the list of the Cmoniq tools", () => {
   const entry = registryOf(env).tools["rizzler"]
   assert.ok(entry !== undefined, `rizzler is not in the registry: ${result.out}`)
   assert.equal(entry["rizzdeck"], join(PACKAGE, "rizzdeck"))
+  assert.deepEqual(entry["pushFunction"], { entry: join(PACKAGE, "dist", "src", "init.js"), push: "pushRizzlerRizzplay" })
   assert.deepEqual(entry["nativeSkills"], [claudeSkill(env), openCodeSkill(env)].sort())
 })
 

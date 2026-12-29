@@ -67,6 +67,8 @@ export interface RizzdeckWorkCondition {
   readonly tools?: readonly string[]
   readonly pathContains?: readonly string[]
   readonly commandMatches?: string
+  /** The files or folders of which the path of a tool call or a shell command has to name one. */
+  readonly namesPath?: readonly string[]
   readonly outputMatches?: string
   readonly promptMatches?: string
   /** The pattern the agent's reading of an open request has to match. */
@@ -87,6 +89,7 @@ export const RIZZDECK_SKILL_CONDITIONS = [
 /** The conditions that the trigger and the until of a prompt may name: the ones `rizzstructions` knows. */
 export const RIZZDECK_WORK_CONDITIONS = [
   ...RIZZDECK_SKILL_CONDITIONS,
+  "namesPath",
   "contractPhases",
 ] as const satisfies readonly (keyof RizzdeckWorkCondition)[]
 

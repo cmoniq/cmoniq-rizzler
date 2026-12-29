@@ -10,7 +10,7 @@
  * that is in step keeps the moment it was compiled, and the entry of the rizzler is written only
  * when it is not in step.
  */
-import { findDeckFolderOfPackage, RIZZLER_TOOL } from "../init.js"
+import { findDeckFolderOfPackage, RIZZLER_TOOL, rizzlerPushFunction } from "../init.js"
 import { loadRizzdeck } from "../load-rizzdeck.js"
 import { syncToolSkills } from "../tool-sync.js"
 import { validateRizzdeck } from "../validate-rizzdeck.js"
@@ -69,6 +69,7 @@ export function updateRizzler(input: RizzlerUpdateInput = {}): RizzlerUpdateRepo
     tool: RIZZLER_TOOL,
     deck,
     deckFolder,
+    pushFunction: rizzlerPushFunction(deckFolder),
     env: input.env,
     dryRun: input.dryRun,
   })

@@ -5,14 +5,32 @@
  * registry of the tools of the machine.
  */
 import { existsSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import type { CmoniqPushFunction } from "@cmoniq/cmoniq-config"
 import { DECK_FOLDER_NAME, loadRizzdeck, RIZZDECK_FILE_NAME } from "./load-rizzdeck.js"
+import { pushRizzplay, type PushRizzplayOptions } from "./push-function.js"
+import type { PushRizzplayReport } from "./push-report.js"
 import { installToolSkills, type ToolInstallReport } from "./tool-install.js"
 import { validateRizzdeck } from "./validate-rizzdeck.js"
 
 /** The name of the tool that owns the deck of the rizzler. */
 export const RIZZLER_TOOL = "rizzler"
+
+/** The push function record for `tools.rizzler` in `cmoniq-tools.json`. */
+export function rizzlerPushFunction(deckFolder: string): CmoniqPushFunction {
+  return { entry: resolve(deckFolder, "../dist/src/init.js"), push: "pushRizzlerRizzplay" }
+}
+
+/** Write the rizzplay of rizzler into the store of the machine; called by `rizzstructions`. */
+export function pushRizzlerRizzplay(options: PushRizzplayOptions = {}): PushRizzplayReport {
+  const deckFolder = findDeckFolderOfPackage()
+  return pushRizzplay({
+    ...options,
+    tool: RIZZLER_TOOL,
+    ...(deckFolder === undefined ? {} : { deckFolder }),
+  })
+}
 
 /**
  * How many folders above the module of the compiler the deck of the package may be.
@@ -76,6 +94,7 @@ export function initRizzler(input: RizzlerInitInput): ToolInstallReport {
     tool: deck.tool,
     deck,
     deckFolder,
+    ...(deck.tool === RIZZLER_TOOL ? { pushFunction: rizzlerPushFunction(deckFolder) } : {}),
     env,
     dryRun: input.dryRun,
   })

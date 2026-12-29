@@ -17,7 +17,7 @@
 import { existsSync } from "node:fs"
 import { join } from "node:path"
 import { cmoniqToolsPath, readCmoniqToolsRegistry } from "@cmoniq/cmoniq-config"
-import { detectInstalledIdes, skillAreaDir, type AgenticIde } from "@cmoniq/cmoniq-ide-adapter"
+import { detectEnabledIdes, skillAreaDir, type AgenticIde } from "@cmoniq/cmoniq-ide-adapter"
 import { canonicalJson } from "./canonical-json.js"
 import { compileRizzplay } from "./compile-rizzplay.js"
 import { compileStandaloneSkills } from "./compile-standalone-skills.js"
@@ -176,7 +176,7 @@ export function checkToolSkills(input: ToolCheckInput): ToolCheckReport {
   const deck = input.deck ?? loadRizzdeck(deckFolder)
   const configFiles = [...(input.configFiles ?? configFilesOf(entry))]
   const presentConfigFiles = configFiles.filter((file) => existsSync(file))
-  const ides = input.ides ?? detectInstalledIdes(env)
+  const ides = input.ides ?? detectEnabledIdes(env, input.tool)
   const tools = input.tools ?? registry.tools
   // The rizzplay of the store is compiled against the reduced tools of the machine, so that a
   // tool that changes its version does not recompile the prompts of every other tool.

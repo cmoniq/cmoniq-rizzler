@@ -2,6 +2,21 @@
 
 All notable changes to `@cmoniq/cmoniq-rizzler` are documented in this file.
 
+## 0.7.0 - 2026-12-29
+
+### Added
+
+- Accept the condition `namesPath` in the trigger and the `until` of reminders and conditional instructions: the work names a file or folder of the project, also in a shell command.
+- Export and record rizzler's own `pushFunction` during `init` and `update` so tool-owned skills stay synchronized.
+
+### Changed
+
+- Require `@cmoniq/cmoniq-config` `^0.10.0` and `@cmoniq/cmoniq-ide-adapter` `^0.16.0`.
+
+### Fixed
+
+- Honor disabled IDEs from `cmoniq-tools.json` when installing, syncing, and checking tool skills.
+
 ## 0.6.0 - 2026-12-29
 
 ### Added

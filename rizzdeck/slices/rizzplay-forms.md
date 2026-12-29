@@ -26,4 +26,4 @@ Before finishing a deck or adding a CLI command/flag, run this 3-question check 
 
 1. **Wrong-tool reflex (`tool.before`, `commandMatches`):** Does an agent reach for a raw command instead of this tool (e.g. `git merge`/`git push` → `rattorney land`)?
 2. **Footgun or pre-check (`tool.before`, `commandMatches`):** Does a flag/subcommand mutate state or fail silently without a pre-check (e.g. `reqoncile --incidents`, `taskybara once`)?
-3. **Path convention (`pathContains`):** Do specific file types/folders carry non-obvious rules (e.g. `.lua`, `.sh`)?
+3. **Path convention (`pathContains`, or `namesPath` when a shell command that names the path counts too):** Do specific file types/folders carry non-obvious rules (e.g. `.lua`, `.sh`)?
