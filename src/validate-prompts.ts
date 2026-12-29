@@ -16,7 +16,8 @@ import {
   checkWhen,
 } from "./validate-checks.js"
 import type { SectionsOfSkills } from "./validate-skills.js"
-import { checkFollowUpCheck, checkSituation, checkTrigger, checkUntil } from "./validate-work-conditions.js"
+import { checkAdherenceChecks } from "./validate-adherence-checks.js"
+import { checkFollowUpCheck, checkSituation, checkSituationCheck, checkTrigger, checkUntil } from "./validate-work-conditions.js"
 import type { Rizzdeck } from "./types.js"
 
 const REMINDER_ALLOWED_KEYS = [
@@ -32,6 +33,8 @@ const REMINDER_ALLOWED_KEYS = [
   "trigger",
   "until",
   "followUpCheck",
+  "situationCheck",
+  "adherenceChecks",
   "forms",
   "standaloneFallback",
 ] as const
@@ -47,6 +50,8 @@ const INSTRUCTION_ALLOWED_KEYS = [
   "trigger",
   "until",
   "followUpCheck",
+  "situationCheck",
+  "adherenceChecks",
   "forms",
   "standaloneFallback",
 ] as const
@@ -146,6 +151,8 @@ export function checkPrompts(
   problems: RizzdeckProblem[],
   knownConditions: readonly string[],
   sectionsOfSkills: SectionsOfSkills,
+  deckFolder: string,
+  seenCheckIds: Map<string, string>,
 ): void {
   const prompts: { readonly list: unknown; readonly kind: string; readonly titleKey: "title" | "label" }[] = [
     { list: deck.reminders, kind: "reminder", titleKey: "title" },
@@ -196,6 +203,8 @@ export function checkPrompts(
       checkTrigger(prompt["trigger"], where, problems)
       checkUntil(prompt["until"], where, problems)
       checkFollowUpCheck(prompt["followUpCheck"], where, problems)
+      checkSituationCheck(prompt["situationCheck"], where, problems)
+      checkAdherenceChecks(prompt["adherenceChecks"], where, deckFolder, seenCheckIds, problems)
       checkForms(prompt["forms"], where, problems, deck.files)
       checkFallback(prompt["standaloneFallback"], where, problems, sectionsOfSkills)
     })

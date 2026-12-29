@@ -9,7 +9,8 @@ import { isPlainObject } from "@cmoniq/cmoniq-config"
 import type { RizzdeckProblem } from "./errors.js"
 import { checkPredicate } from "./validate-predicates.js"
 import { checkAllowedKeys, checkCallout, checkPriority, checkPriorityWhen, checkText, checkWhen } from "./validate-checks.js"
-import { checkFollowUpCheck, checkTriggers } from "./validate-work-conditions.js"
+import { checkAdherenceChecks } from "./validate-adherence-checks.js"
+import { checkFollowUpCheck, checkSituationCheck, checkTriggers } from "./validate-work-conditions.js"
 import { RIZZDECK_SKILL_CONDITIONS, type Rizzdeck } from "./types.js"
 
 /** The sections of every skill of the deck, by the name of the skill. */
@@ -83,7 +84,7 @@ function checkRizzplay(
   }
   checkAllowedKeys(
     rizzplay,
-    ["always", "priority", "priorityWhen", "triggers", "followUpCheck", "forms", "briefParts"],
+    ["always", "priority", "priorityWhen", "triggers", "followUpCheck", "situationCheck", "forms", "briefParts"],
     `${where}.rizzplay`,
     problems,
   )
@@ -98,6 +99,7 @@ function checkRizzplay(
   checkPriorityWhen(rizzplay["priorityWhen"], `${where}.rizzplay`, problems, knownConditions)
   checkTriggers(rizzplay["triggers"], `${where}.rizzplay`, RIZZDECK_SKILL_CONDITIONS, problems)
   checkFollowUpCheck(rizzplay["followUpCheck"], `${where}.rizzplay`, problems)
+  checkSituationCheck(rizzplay["situationCheck"], `${where}.rizzplay`, problems)
   const forms = rizzplay["forms"]
   if (!isPlainObject(forms)) {
     problems.push({
@@ -230,6 +232,8 @@ export function checkSkills(
   deck: Rizzdeck,
   problems: RizzdeckProblem[],
   knownConditions: readonly string[],
+  deckFolder: string,
+  seenCheckIds: Map<string, string>,
 ): SectionsOfSkills {
   const sectionsOfSkills: SectionsOfSkills = new Map()
   if (!Array.isArray(deck.skills)) {
@@ -252,7 +256,12 @@ export function checkSkills(
       })
       return
     }
-    checkAllowedKeys(skill, ["id", "when", "license", "title", "description", "rizzplay", "sections"], where, problems)
+    checkAllowedKeys(
+      skill,
+      ["id", "when", "license", "title", "description", "rizzplay", "adherenceChecks", "sections"],
+      where,
+      problems,
+    )
     if (skill["license"] !== undefined && typeof skill["license"] !== "string") {
       problems.push({
         cause: `the license of ${where} is not a text.`,
@@ -279,6 +288,7 @@ export function checkSkills(
     checkText(skill["title"], where, "title", problems)
     checkDescription(skill["description"], where, problems, knownConditions)
     checkRizzplay(skill["rizzplay"], where, problems, knownConditions)
+    checkAdherenceChecks(skill["adherenceChecks"], where, deckFolder, seenCheckIds, problems)
     checkWhen(skill["when"], where, problems, knownConditions)
 
     const sections = skill["sections"]

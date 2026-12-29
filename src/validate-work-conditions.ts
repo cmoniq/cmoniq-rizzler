@@ -183,3 +183,9 @@ export function checkFollowUpCheck(followUpCheck: unknown, where: string, proble
   if (followUpCheck === undefined) return
   checkWorkCondition(followUpCheck, `the followUpCheck of ${where}`, RIZZDECK_FOLLOW_UP_CONDITIONS, problems)
 }
+
+/** Check the optional situation check of a skill, reminder, or conditional instruction. */
+export function checkSituationCheck(situationCheck: unknown, where: string, problems: RizzdeckProblem[]): void {
+  if (situationCheck === undefined) return
+  checkWorkCondition(situationCheck, `the situationCheck of ${where}`, RIZZDECK_FOLLOW_UP_CONDITIONS, problems)
+}

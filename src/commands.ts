@@ -33,6 +33,7 @@ export const EXIT_USAGE = 2
 export const COMMAND_NAMES = [
   "compile",
   "validate",
+  "run-checks",
   "install",
   "check",
   "check-tool",

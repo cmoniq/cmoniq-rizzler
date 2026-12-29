@@ -26,6 +26,7 @@ import { detectInstalledIdes, skillAreaDir, type AgenticIde } from "@cmoniq/cmon
 import { compileStandaloneSkills } from "./compile-standalone-skills.js"
 import { resolveRizzdeckConfig, type RizzdeckContext } from "./context.js"
 import { loadRizzdeck } from "./load-rizzdeck.js"
+import { partitionDeliveredLeftOver } from "./leftover-skills.js"
 import { canonicalizePath, isInside, readText, removeSkillFiles } from "./skill-files.js"
 import { pushRizzplaysOfTool, rizzplayInputHashOf } from "./rizzplay-store.js"
 import { sessionSurface } from "./session-surface.js"
@@ -161,12 +162,23 @@ export function syncToolSkills(input: ToolSyncInput): ToolSyncReport {
     const recordedHere = recorded.filter((path) => isInside(path, skillsDir))
 
     if (isDelivered) {
-      // Rizzstructions delivers the skills of the tool to this IDE: the skill folder of the IDE
-      // holds no skill file of the tool, and the ones of an earlier fill are taken away.
-      const removedHere = removeSkillFiles(recordedHere, dryRun)
+      // Rizzstructions delivers the skills of the tool to this IDE: remove recorded skill files
+      // and untracked rizzdeck-generated leftovers while preserving developer-authored skills.
+      const partition = partitionDeliveredLeftOver(deck, skillsDir, recordedHere)
+      const toRemove = [...recordedHere, ...partition.untrackedRemovable]
+      const removedHere = removeSkillFiles(toRemove, dryRun)
       for (const path of removedHere) owned.delete(path)
       removed.push(...removedHere)
-      reports.push({ ide, delivered: true, skillsDir, written: [], unchanged: [], kept: [], removed: removedHere })
+      kept.push(...partition.manual)
+      reports.push({
+        ide,
+        delivered: true,
+        skillsDir,
+        written: [],
+        unchanged: [],
+        kept: [...partition.manual],
+        removed: removedHere,
+      })
       continue
     }
 
@@ -271,6 +283,10 @@ export function syncToolSkills(input: ToolSyncInput): ToolSyncReport {
   ]
 
   if (!dryRun) {
+    // Drop stale recorded nativeSkills whose files no longer exist on disk so doctor never loops on recordedMissing.
+    for (const path of [...owned]) {
+      if (!existsSync(path)) owned.delete(path)
+    }
     const next = recordOf(entry, {
       deckFolder,
       configFiles,

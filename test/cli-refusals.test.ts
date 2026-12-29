@@ -12,7 +12,7 @@ test("the refusal of a command that is not one names the commands that are", () 
   const refusal = io.err.join("\n")
   assert.match(refusal, /^REFUSED: /)
   assert.match(refusal, /the command "nope" is not one of the commands of rizzler/)
-  assert.match(refusal, /The commands of rizzler: compile, validate, install, check, check-tool, remove, init, update, doctor, uninstall/)
+  assert.match(refusal, /The commands of rizzler: compile, validate, run-checks, install, check, check-tool, remove, init, update, doctor, uninstall/)
   assert.match(refusal, /rizzler help/)
 })
 

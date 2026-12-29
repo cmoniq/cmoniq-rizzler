@@ -23,6 +23,7 @@ import { compileRizzplay } from "./compile-rizzplay.js"
 import { compileStandaloneSkills } from "./compile-standalone-skills.js"
 import { resolveRizzdeckConfig, type RizzdeckContext } from "./context.js"
 import { loadRizzdeck } from "./load-rizzdeck.js"
+import { partitionDeliveredLeftOver } from "./leftover-skills.js"
 import { readStoredRizzplay, reducedTools, rizzplayInputHashOf, rizzplayPath, type RizzplaySurface } from "./rizzplay-store.js"
 import { canonicalizePath, isInside, readText } from "./skill-files.js"
 import { sessionSurface } from "./session-surface.js"
@@ -54,6 +55,8 @@ export interface ToolCheckIdeReport {
   readonly stale: readonly string[]
   /** The skill files of the tool that still lie in the skill folder of the IDE. */
   readonly leftOver: readonly string[]
+  /** Untracked non-generated leftover skill files preserved from automatic deletion. */
+  readonly manualLeftOver: readonly string[]
   /** The rizzplays of the tool that the store lacks or that hold another text. */
   readonly rizzplays: readonly RizzplayDrift[]
 }
@@ -74,6 +77,8 @@ export interface ToolCheckReport {
   readonly stale: readonly string[]
   /** The skill files of the tool that still lie in a skill folder of the machine. */
   readonly leftOver: readonly string[]
+  /** Untracked non-generated leftover skill files that init/update will not delete automatically. */
+  readonly manualLeftOver: readonly string[]
   /** The rizzplays of the tool that the store lacks or that hold another text. */
   readonly rizzplays: readonly RizzplayDrift[]
   /**
@@ -110,17 +115,6 @@ export interface ToolCheckInput {
    * the config files of the tool are read over the defaults of the deck.
    */
   readonly config?: Record<string, unknown>
-}
-
-/**
- * The skill files of the tool: the file of every skill of the deck, in a skill folder.
- *
- * The deck names the skills of the tool, and every skill has one file in the skill folder of an
- * IDE - also the skill whose condition does not hold on this machine, because its file may lie
- * there from an earlier installation.
- */
-function skillFilePathsOf(deck: Rizzdeck, skillsDir: string): string[] {
-  return deck.skills.map((skill) => join(skillsDir, skill.id, "SKILL.md"))
 }
 
 /**
@@ -201,19 +195,21 @@ export function checkToolSkills(input: ToolCheckInput): ToolCheckReport {
     if (delivered) {
       // Rizzstructions delivers the skills of the tool to this IDE: the skill folder holds no
       // skill file of the tool, and the rizzplay of the tool belongs in the store.
-      const seenLeftOver = new Set<string>()
-      const leftOver: string[] = []
-      for (const path of [...skillFilePathsOf(deck, skillsDir), ...recordedHere]) {
-        if (!existsSync(path)) continue
-        const canon = canonicalizePath(path)
-        if (seenLeftOver.has(canon)) continue
-        seenLeftOver.add(canon)
-        leftOver.push(path)
-      }
+      const partition = partitionDeliveredLeftOver(deck, skillsDir, recordedHere)
       const rizzplays = surfaces
         .map((surface) => rizzplayDrift(env, input.tool, surface, deck, config, rizzplayTools, hash))
         .filter((drift): drift is RizzplayDrift => drift !== undefined)
-      reports.push({ ide, delivered: true, skillsDir, missing: [], outdated: [], stale: [], leftOver, rizzplays })
+      reports.push({
+        ide,
+        delivered: true,
+        skillsDir,
+        missing: [],
+        outdated: [],
+        stale: [],
+        leftOver: partition.all,
+        manualLeftOver: partition.manual,
+        rizzplays,
+      })
       continue
     }
 
@@ -236,13 +232,14 @@ export function checkToolSkills(input: ToolCheckInput): ToolCheckReport {
     }
     const plannedCanonical = new Set(planned.map((file) => canonicalizePath(file.path)))
     const stale = recordedHere.filter((path) => !plannedCanonical.has(canonicalizePath(path)) && existsSync(path))
-    reports.push({ ide, delivered: false, skillsDir, missing, outdated, stale, leftOver: [], rizzplays: [] })
+    reports.push({ ide, delivered: false, skillsDir, missing, outdated, stale, leftOver: [], manualLeftOver: [], rizzplays: [] })
   }
 
   const missing = reports.flatMap((report) => report.missing)
   const outdated = reports.flatMap((report) => report.outdated)
   const stale = reports.flatMap((report) => report.stale)
   const leftOver = reports.flatMap((report) => report.leftOver)
+  const manualLeftOver = reports.flatMap((report) => report.manualLeftOver)
   const rizzplays = uniqueRizzplays(reports.flatMap((report) => report.rizzplays))
   const recordedMissing = recorded.filter((path) => !existsSync(path))
   return {
@@ -259,6 +256,7 @@ export function checkToolSkills(input: ToolCheckInput): ToolCheckReport {
     outdated,
     stale,
     leftOver,
+    manualLeftOver,
     rizzplays,
     recordedMissing,
   }

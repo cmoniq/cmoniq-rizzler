@@ -57,6 +57,9 @@ const PLACES: readonly Place[] = [
   { name: "the followUpCheck of a skill", where: "the followUpCheck of the skill at skills[0].rizzplay", known: EVERY_FOLLOW_UP_CONDITION, put: (deck, conditions) => (deck.skills[0]!.rizzplay["followUpCheck"] = conditions) },
   { name: "the followUpCheck of a reminder", where: "the followUpCheck of the reminder at 0", known: EVERY_FOLLOW_UP_CONDITION, put: (deck, conditions) => (deck.reminders[0]!["followUpCheck"] = conditions) },
   { name: "the followUpCheck of a conditional instruction", where: "the followUpCheck of the conditional instruction at 0", known: EVERY_FOLLOW_UP_CONDITION, put: (deck, conditions) => (deck.conditionalInstructions[0]!["followUpCheck"] = conditions) },
+  { name: "the situationCheck of a skill", where: "the situationCheck of the skill at skills[0].rizzplay", known: EVERY_FOLLOW_UP_CONDITION, put: (deck, conditions) => (deck.skills[0]!.rizzplay["situationCheck"] = conditions) },
+  { name: "the situationCheck of a reminder", where: "the situationCheck of the reminder at 0", known: EVERY_FOLLOW_UP_CONDITION, put: (deck, conditions) => (deck.reminders[0]!["situationCheck"] = conditions) },
+  { name: "the situationCheck of a conditional instruction", where: "the situationCheck of the conditional instruction at 0", known: EVERY_FOLLOW_UP_CONDITION, put: (deck, conditions) => (deck.conditionalInstructions[0]!["situationCheck"] = conditions) },
 ]
 
 /** A deck that holds together, with one prompt of every kind. */

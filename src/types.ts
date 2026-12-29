@@ -97,12 +97,28 @@ export interface RizzdeckFollowUpCheck {
   readonly commandMatches?: string
 }
 
-/** The conditions that the optional followUpCheck of a prompt may name. */
+/** The history-observable work condition showing that the situation of a prompt occurred. */
+export type RizzdeckSituationCheck = RizzdeckFollowUpCheck
+
+/** The conditions that the optional followUpCheck or situationCheck of a prompt may name. */
 export const RIZZDECK_FOLLOW_UP_CONDITIONS = [
   "tools",
   "pathContains",
   "commandMatches",
 ] as const satisfies readonly (keyof RizzdeckFollowUpCheck)[]
+
+/** Where an adherence check script runs. */
+export const RIZZDECK_ADHERENCE_PLACEMENTS = ["pre-commit", "land-gate"] as const
+
+/** One placement where an adherence check script runs. */
+export type RizzdeckAdherencePlacement = (typeof RIZZDECK_ADHERENCE_PLACEMENTS)[number]
+
+/** One adherence check declared on a skill, a reminder, or a conditional instruction. */
+export interface RizzdeckAdherenceCheck {
+  readonly id: string
+  readonly where: RizzdeckAdherencePlacement
+  readonly run: string
+}
 
 /** The ends of an activation window that need no condition. */
 export const RIZZDECK_WINDOW_ENDS = ["step-end", "turn-end", "scope-end"] as const
@@ -174,6 +190,7 @@ export interface RizzdeckRizzplay {
   readonly priorityWhen?: RizzdeckPriorityWhen
   readonly triggers?: readonly RizzdeckTrigger[]
   readonly followUpCheck?: RizzdeckFollowUpCheck
+  readonly situationCheck?: RizzdeckSituationCheck
   readonly forms: { readonly brief: string; readonly nudge: string }
   readonly briefParts?: readonly RizzdeckDescriptionPart[]
 }
@@ -186,6 +203,7 @@ export interface RizzdeckSkill {
   readonly title: string
   readonly description: RizzdeckDescription
   readonly rizzplay: RizzdeckRizzplay
+  readonly adherenceChecks?: readonly RizzdeckAdherenceCheck[]
   readonly sections: readonly RizzdeckSection[]
 }
 
@@ -228,6 +246,8 @@ export interface RizzdeckReminder {
   readonly trigger?: RizzdeckTriggerWindow
   readonly until?: RizzdeckUntil
   readonly followUpCheck?: RizzdeckFollowUpCheck
+  readonly situationCheck?: RizzdeckSituationCheck
+  readonly adherenceChecks?: readonly RizzdeckAdherenceCheck[]
   readonly forms: RizzdeckForms
   readonly standaloneFallback?: RizzdeckStandaloneFallback
 }
@@ -244,6 +264,8 @@ export interface RizzdeckConditionalInstruction {
   readonly trigger?: RizzdeckTriggerWindow
   readonly until?: RizzdeckUntil
   readonly followUpCheck?: RizzdeckFollowUpCheck
+  readonly situationCheck?: RizzdeckSituationCheck
+  readonly adherenceChecks?: readonly RizzdeckAdherenceCheck[]
   readonly forms: RizzdeckForms
   readonly standaloneFallback?: RizzdeckStandaloneFallback
 }

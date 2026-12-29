@@ -5,6 +5,7 @@
  * names a condition the deck does not hold, a cycle between the conditions and every shape that
  * does not fit the schema. A deck that does not hold together is refused and not compiled.
  */
+import { dirname, resolve } from "node:path"
 import { isPlainObject } from "@cmoniq/cmoniq-config"
 import { formatRizzdeckProblems, RizzdeckValidationError, type RizzdeckProblem } from "./errors.js"
 import { checkPredicate, findConditionCycle } from "./validate-predicates.js"
@@ -84,11 +85,13 @@ function checkConditions(deck: Rizzdeck, problems: RizzdeckProblem[], knownCondi
 export function validateRizzdeck(deck: Rizzdeck): void {
   const problems: RizzdeckProblem[] = []
   const knownConditions = Object.keys(deck.conditions ?? {})
+  const deckFolder = dirname(resolve(deck.source))
+  const seenCheckIds = new Map<string, string>()
 
   checkHeader(deck, problems)
   checkConditions(deck, problems, knownConditions)
-  const sectionsOfSkills = checkSkills(deck, problems, knownConditions)
-  checkPrompts(deck, problems, knownConditions, sectionsOfSkills)
+  const sectionsOfSkills = checkSkills(deck, problems, knownConditions, deckFolder, seenCheckIds)
+  checkPrompts(deck, problems, knownConditions, sectionsOfSkills, deckFolder, seenCheckIds)
 
   const cycle = findConditionCycle(deck.conditions ?? {})
   if (cycle !== undefined) {

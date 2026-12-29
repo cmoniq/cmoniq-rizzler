@@ -76,6 +76,7 @@ const rizzplay = compileRizzplay(deck, context)
 | `createPushFunction(tool)`, `pushRizzplay(options)`, `callPushFunction(push, options)` | Export and invoke per-tool rizzplay push callbacks |
 | `rizzplayStoreDir`, `rizzplayPath`, `writeStoredRizzplay`, `readStoredRizzplay` | Read and write compiled rizzplays in the shared store |
 | `parseRizzlerArgs(argv)`, `runRizzler(argv, io)` | Run the `rizzler` CLI programmatically with injectable stdout/stderr |
+| `runAdherenceChecks(options)`, `ADHERENCE_CHECK_EVENT` | Run Git-tracked rizzdeck adherence checks and log `rizzler.adherence_check.finished` results |
 
 ## Rizzdeck structure and conditions
 
@@ -90,6 +91,7 @@ rizzler --help | -h | help
 rizzler --version | -V
 rizzler compile <deck> [--skills <dir>] [--skill <id>] [--rizzplay <file>] [--config <file>] [--check] [--json]
 rizzler validate <deck> [--json]
+rizzler run-checks --where <pre-commit|land-gate> --base <ref> [--head <ref>] [--repo <dir>] [--json]
 rizzler install <deck> --target <dir> [--dry-run] [--json]
 rizzler check <deck> --target <dir> [--json]
 rizzler check-tool <tool> [--json]
@@ -103,6 +105,7 @@ rizzler uninstall [--dry-run] [--json]
 - Every command takes `--help` and `-h`: they print the usage of rizzler.
 - An option the command does not take is refused by its name, and so is a word that stands behind `--help`, `-h`, `help`, `--version` or `-V`.
 - `compile --check` exits `1` on drift and prints the exact command to regenerate each file.
+- `run-checks` validates all Git-tracked `rizzdeck.json` files first, executes matching check scripts without a shell (`0` = `passed`, `10` = `failed`, `11` = `not-applicable`, any other exit/signal/spawn error = `error`), prints findings and exits `1` on any `failed` or `error` result, and logs one cmon-logging event `rizzler.adherence_check.finished` per finished script (`check`, `rizz_id`, `where`, `result`, and `author_session` when the checked branch is `session/<id>`).
 - `init`, `update`, `doctor`, and `uninstall` manage `rizzler`'s own bundled `write-rizzdeck` skill and registry entry.
 - `init` writes nothing without `--yes`: it previews the change, says what it would write, and names the command that applies it.
 - Exit codes: `0` succeeded, `1` validation/drift failure or an `init` that ran without `--yes`, `2` usage error.

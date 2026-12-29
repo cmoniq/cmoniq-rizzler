@@ -13,9 +13,9 @@ rizzdeck/
 | `tool`, `version` | Tool name (e.g. `rattorney`) and deck version |
 | `configDefaults?` | Base tool config beneath developer config files |
 | `conditions?` | Named deck conditions |
-| `skills[]` | Usage skills (`id`, `title`, `description`, `license?`, `rizzplay`, `sections[]`) |
-| `reminders[]?` | Session reminders (`id`, `title`, `situation?`, `triggers?`, `forms`, `standaloneFallback`) |
-| `conditionalInstructions[]?` | Event-triggered instructions |
+| `skills[]` | Usage skills (`id`, `title`, `description`, `license?`, `rizzplay`, `adherenceChecks?`, `sections[]`) |
+| `reminders[]?` | Session reminders (`id`, `title`, `situation?`, `triggers?`, `adherenceChecks?`, `forms`, `standaloneFallback`) |
+| `conditionalInstructions[]?` | Event-triggered instructions (`adherenceChecks?` allowed) |
 
 ```json
 {
@@ -41,5 +41,7 @@ rizzdeck/
   "forms": { "fullFile": "files/finish-the-list.md", "brief": "…", "nudge": "…" }
 }
 ```
+
+- `adherenceChecks?` (optional on a skill, reminder, or conditional instruction): list of `{ id, where, run }` entries where `id` is unique across the whole rizzdeck, `where` is `"pre-commit"` or `"land-gate"`, and `run` is a script path relative to and strictly inside `rizzdeck/`. A compile leaves `adherenceChecks` out of both `SKILL.md` and `rizzplay/<tool>.json`.
 
 The compiler reports every schema/file error in one refusal and writes nothing when invalid.

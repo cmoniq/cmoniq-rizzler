@@ -2,6 +2,23 @@
 
 All notable changes to `@cmoniq/cmoniq-rizzler` are documented in this file.
 
+## 0.6.0 - 2026-12-29
+
+### Added
+
+- Validate and compile optional `situationCheck` conditions on skills, reminders, and conditional instructions into compiled rizzplays.
+- Validate optional `adherenceChecks` (`id`, `where`, `run`) on rizzdeck entries while leaving them out of compiled skill files and rizzplays.
+- Add `rizzler run-checks --where <pre-commit|land-gate> --base <ref> [--head <ref>] [--repo <dir>] [--json]` to validate tracked rizzdecks, execute matching check scripts without a shell, and log `rizzler.adherence_check.finished` results via structured logging.
+- Export shared drift formatting (`formatToolSkillDrift`) and non-looping remediation (`skillDriftRemediation`) helpers for Cmoniq tool `doctor` checks.
+
+### Fixed
+
+- Clean up untracked rizzdeck leftovers during skill sync and report all drift categories cleanly.
+
+### Documentation
+
+- Document `rizzler run-checks`, `adherenceChecks`, `situationCheck`, and the `rizzler.adherence_check.finished` log event.
+
 ## 0.5.0 - 2026-12-28
 
 ### Added

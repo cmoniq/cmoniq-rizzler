@@ -11,6 +11,7 @@
  */
 import { cmoniqToolsPath, readCmoniqToolsRegistry, type CmoniqToolEntry } from "@cmoniq/cmoniq-config"
 import { findDeckFolderOfPackage, RIZZLER_TOOL } from "../init.js"
+import { formatToolSkillDrift, skillDriftRemediation } from "../skills-report.js"
 import { checkToolSkills, type ToolCheckReport } from "../tool-check.js"
 import { deckOf } from "../tool-record.js"
 
@@ -43,18 +44,6 @@ export interface RizzlerDoctorInput {
 /** The message of a failure, in one line. */
 function causeOf(cause: unknown): string {
   return cause instanceof Error ? cause.message : String(cause)
-}
-
-/** The drift of the skills of the rizzler, in words. */
-function driftOf(report: ToolCheckReport): string[] {
-  return [
-    ...report.missing.map((path) => `missing ${path}`),
-    ...report.outdated.map((path) => `outdated ${path}`),
-    ...report.stale.map((path) => `stale ${path}`),
-    ...report.leftOver.map((path) => `left over ${path}`),
-    ...report.rizzplays.map((drift) => `rizzplay ${drift.state} ${drift.path}`),
-    ...report.recordedMissing.map((path) => `recorded, missing ${path}`),
-  ]
 }
 
 /**
@@ -92,12 +81,13 @@ function checkSkills(
   if (report.upToDate) {
     return { name: "skills", ok: true, detail: "the skills of the rizzler are in step with the machine" }
   }
-  const drift = driftOf(report)
+  const drift = formatToolSkillDrift(report)
+  const refreshCommand = installed ? "rizzler update" : "rizzler init --yes"
   return {
     name: "skills",
     ok: false,
     detail: drift.length > 0 ? drift.join(", ") : "the skills of the rizzler are not in step with the machine",
-    remediation: installed ? "rizzler update" : "rizzler init --yes",
+    remediation: skillDriftRemediation(report, refreshCommand),
   }
 }
 

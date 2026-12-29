@@ -1,7 +1,10 @@
 import { strict as assert } from "node:assert"
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
 import { compileRizzplay } from "../src/compile-rizzplay.js"
+import { compileStandaloneSkills } from "../src/compile-standalone-skills.js"
 import { loadRizzdeck } from "../src/load-rizzdeck.js"
 import type { RizzdeckContext } from "../src/context.js"
 import type { Rizzdeck } from "../src/types.js"
@@ -243,4 +246,106 @@ test("followUpCheck on skills, reminders, and conditional instructions travels i
   assert.deepEqual(compiled.reminders.find((r) => r.id === "memory-recall")?.followUpCheck, reminderCheck)
   assert.equal("followUpCheck" in compiled.reminders.find((r) => r.id === "offline-mode")!, false)
   assert.deepEqual(compiled.conditionalInstructions.find((c) => c.id === "run-tests")?.followUpCheck, instructionCheck)
+})
+
+test("situationCheck travels into the rizzplay while adherenceChecks reaches neither skill files nor rizzplay", () => {
+  const dir = mkdtempSync(join(tmpdir(), "rizzler-compile-checks-"))
+  mkdirSync(join(dir, "slices"), { recursive: true })
+  mkdirSync(join(dir, "files"), { recursive: true })
+  mkdirSync(join(dir, "checks"), { recursive: true })
+  writeFileSync(join(dir, "slices", "commands.md"), "Run demo.\n", "utf8")
+  writeFileSync(join(dir, "files", "rem.md"), "Remember demo.\n", "utf8")
+  writeFileSync(join(dir, "files", "ci.md"), "Check demo.\n", "utf8")
+  writeFileSync(join(dir, "checks", "skill_check.py"), "#!/usr/bin/env python3\n", "utf8")
+  writeFileSync(join(dir, "checks", "rem_check.py"), "#!/usr/bin/env python3\n", "utf8")
+  writeFileSync(join(dir, "checks", "ci_check.py"), "#!/usr/bin/env python3\n", "utf8")
+
+  const skillSituation = { pathContains: ["02_configs/opencode/"] }
+  const remSituation = { tools: ["edit_file"] }
+  const ciSituation = { commandMatches: "git\\s+commit" }
+  const followUp = { commandMatches: "npm\\s+test" }
+
+  const plainDoc = {
+    schemaVersion: 1,
+    tool: "demo",
+    version: "1.0.0",
+    skills: [
+      {
+        id: "use-demo",
+        title: "Using demo",
+        description: { base: "Demo skill." },
+        rizzplay: {
+          priority: "normal",
+          followUpCheck: followUp,
+          situationCheck: skillSituation,
+          forms: { brief: "Use demo.", nudge: "Use demo." },
+        },
+        sections: [{ id: "commands", slices: [{ file: "slices/commands.md" }] }],
+      },
+    ],
+    reminders: [
+      {
+        id: "rem-demo",
+        title: "Demo reminder",
+        followUpCheck: followUp,
+        situationCheck: remSituation,
+        forms: { fullFile: "files/rem.md", brief: "B.", nudge: "N." },
+      },
+    ],
+    conditionalInstructions: [
+      {
+        id: "ci-demo",
+        label: "Demo instruction",
+        on: "tool.after",
+        followUpCheck: followUp,
+        situationCheck: ciSituation,
+        forms: { fullFile: "files/ci.md", brief: "B.", nudge: "N." },
+      },
+    ],
+  }
+
+  writeFileSync(join(dir, "rizzdeck.json"), JSON.stringify(plainDoc), "utf8")
+  const deckPlain = loadRizzdeck(dir)
+  const rizzplayPlain = compileRizzplay(deckPlain, {})
+  const skillsPlain = compileStandaloneSkills(deckPlain, {})
+
+  const withChecksDoc = {
+    ...plainDoc,
+    skills: [
+      {
+        ...plainDoc.skills[0],
+        adherenceChecks: [{ id: "skill-wording", where: "land-gate", run: "checks/skill_check.py" }],
+      },
+    ],
+    reminders: [
+      {
+        ...plainDoc.reminders[0],
+        adherenceChecks: [{ id: "rem-wording", where: "pre-commit", run: "checks/rem_check.py" }],
+      },
+    ],
+    conditionalInstructions: [
+      {
+        ...plainDoc.conditionalInstructions[0],
+        adherenceChecks: [{ id: "ci-wording", where: "land-gate", run: "checks/ci_check.py" }],
+      },
+    ],
+  }
+
+  writeFileSync(join(dir, "rizzdeck.json"), JSON.stringify(withChecksDoc), "utf8")
+  const deckWithChecks = loadRizzdeck(dir)
+  const rizzplayWithChecks = compileRizzplay(deckWithChecks, {})
+  const skillsWithChecks = compileStandaloneSkills(deckWithChecks, {})
+
+  assert.deepEqual(rizzplayWithChecks.skills[0]?.situationCheck, skillSituation)
+  assert.deepEqual(rizzplayWithChecks.reminders[0]?.situationCheck, remSituation)
+  assert.deepEqual(rizzplayWithChecks.conditionalInstructions[0]?.situationCheck, ciSituation)
+  assert.equal("adherenceChecks" in rizzplayWithChecks.skills[0]!, false)
+  assert.equal("adherenceChecks" in rizzplayWithChecks.reminders[0]!, false)
+  assert.equal("adherenceChecks" in rizzplayWithChecks.conditionalInstructions[0]!, false)
+  assert.equal(JSON.stringify(rizzplayWithChecks).includes("adherenceChecks"), false)
+  assert.equal(JSON.stringify(rizzplayWithChecks).includes("skill-wording"), false)
+  assert.equal(JSON.stringify(skillsWithChecks).includes("adherenceChecks"), false)
+  assert.equal(JSON.stringify(skillsWithChecks).includes("skill-wording"), false)
+  assert.deepEqual(rizzplayWithChecks, rizzplayPlain)
+  assert.deepEqual(skillsWithChecks, skillsPlain)
 })

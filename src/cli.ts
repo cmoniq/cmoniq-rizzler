@@ -29,6 +29,7 @@ import {
   type RizzlerIo,
 } from "./commands.js"
 import { doctorCommand, uninstallCommand, updateCommand } from "./lifecycle/commands.js"
+import { runChecksCommand } from "./run-checks.js"
 import { refuse, RIZZLER_USAGE, withVerdict } from "./usage.js"
 
 export type { RizzlerIo }
@@ -37,6 +38,7 @@ export type { RizzlerIo }
 const VALUE_FLAGS: Record<Command, readonly string[]> = {
   compile: ["skills", "skill", "rizzplay", "config"],
   validate: [],
+  "run-checks": ["where", "base", "head", "repo"],
   install: ["target"],
   check: ["target"],
   "check-tool": [],
@@ -51,6 +53,7 @@ const VALUE_FLAGS: Record<Command, readonly string[]> = {
 const SWITCH_FLAGS: Record<Command, readonly string[]> = {
   compile: ["check", "json", "help"],
   validate: ["json", "help"],
+  "run-checks": ["json", "help"],
   install: ["dry-run", "json", "help"],
   check: ["json", "help"],
   "check-tool": ["json", "help"],
@@ -254,6 +257,8 @@ export function runRizzler(argv: readonly string[], io: RizzlerIo): number {
         return compileCommand(parsed, io)
       case "validate":
         return validateCommand(parsed, io)
+      case "run-checks":
+        return runChecksCommand(parsed, io)
       case "install":
         return installCommand(parsed, io)
       case "check":

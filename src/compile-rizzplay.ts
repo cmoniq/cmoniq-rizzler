@@ -18,6 +18,7 @@ import type {
   RizzdeckPredicate,
   RizzdeckPriority,
   RizzdeckPriorityWhen,
+  RizzdeckSituationCheck,
   RizzdeckStandaloneFallback,
   RizzdeckTrigger,
   RizzdeckTriggerWindow,
@@ -47,6 +48,8 @@ export interface RizzplaySkill {
   readonly triggers: readonly RizzdeckTrigger[]
   /** Optional history-observable condition proving the follow-up action was carried out. */
   readonly followUpCheck?: RizzdeckFollowUpCheck
+  /** Optional history-observable condition showing that the situation of the skill occurred. */
+  readonly situationCheck?: RizzdeckSituationCheck
   /** The emphasis of the active slices. */
   readonly emphasis: readonly CompiledEmphasis[]
   readonly forms: RizzplayForms
@@ -67,6 +70,7 @@ export interface RizzplayPrompt {
   readonly trigger?: RizzdeckTriggerWindow
   readonly until?: RizzdeckUntil
   readonly followUpCheck?: RizzdeckFollowUpCheck
+  readonly situationCheck?: RizzdeckSituationCheck
   readonly forms: RizzplayForms
   readonly standaloneFallback?: RizzdeckStandaloneFallback
 }
@@ -99,6 +103,13 @@ function priorityOf(
   return priority ?? "normal"
 }
 
+/** Remove `adherenceChecks` from an entry before hashing compiled rizzplay inputs. */
+function withoutAdherenceChecks<T extends { readonly adherenceChecks?: unknown }>(entry: T): Omit<T, "adherenceChecks"> {
+  if (!("adherenceChecks" in entry)) return entry
+  const { adherenceChecks: _ignored, ...rest } = entry
+  return rest
+}
+
 /** The hash of the inputs of a compilation: the deck and the context it was compiled against. */
 function inputHashOf(deck: Rizzdeck, context: RizzdeckContext): string {
   const material = {
@@ -108,9 +119,9 @@ function inputHashOf(deck: Rizzdeck, context: RizzdeckContext): string {
       version: deck.version,
       configDefaults: deck.configDefaults ?? {},
       conditions: deck.conditions ?? {},
-      skills: deck.skills,
-      reminders: deck.reminders ?? [],
-      conditionalInstructions: deck.conditionalInstructions ?? [],
+      skills: deck.skills.map(withoutAdherenceChecks),
+      reminders: (deck.reminders ?? []).map(withoutAdherenceChecks),
+      conditionalInstructions: (deck.conditionalInstructions ?? []).map(withoutAdherenceChecks),
       files: deck.files,
     },
     context: {
@@ -150,6 +161,7 @@ export function compileRizzplay(deck: Rizzdeck, context: RizzdeckContext = {}): 
       ...(skill.rizzplay.priorityWhen !== undefined ? { priorityWhen: skill.rizzplay.priorityWhen } : {}),
       triggers: compiled.triggers,
       ...(skill.rizzplay.followUpCheck !== undefined ? { followUpCheck: skill.rizzplay.followUpCheck } : {}),
+      ...(skill.rizzplay.situationCheck !== undefined ? { situationCheck: skill.rizzplay.situationCheck } : {}),
       emphasis: compiled.emphasis,
       forms: { full: renderSkillBody(compiled), brief, nudge: skill.rizzplay.forms.nudge },
     })
@@ -171,6 +183,7 @@ export function compileRizzplay(deck: Rizzdeck, context: RizzdeckContext = {}): 
       ...(reminder.trigger !== undefined ? { trigger: reminder.trigger } : {}),
       ...(reminder.until !== undefined ? { until: reminder.until } : {}),
       ...(reminder.followUpCheck !== undefined ? { followUpCheck: reminder.followUpCheck } : {}),
+      ...(reminder.situationCheck !== undefined ? { situationCheck: reminder.situationCheck } : {}),
       forms: {
         full: readDeckFile(deck, reminder.forms.fullFile).trim(),
         brief: reminder.forms.brief,
@@ -194,6 +207,7 @@ export function compileRizzplay(deck: Rizzdeck, context: RizzdeckContext = {}): 
       ...(instruction.trigger !== undefined ? { trigger: instruction.trigger } : {}),
       ...(instruction.until !== undefined ? { until: instruction.until } : {}),
       ...(instruction.followUpCheck !== undefined ? { followUpCheck: instruction.followUpCheck } : {}),
+      ...(instruction.situationCheck !== undefined ? { situationCheck: instruction.situationCheck } : {}),
       forms: {
         full: readDeckFile(deck, instruction.forms.fullFile).trim(),
         brief: instruction.forms.brief,

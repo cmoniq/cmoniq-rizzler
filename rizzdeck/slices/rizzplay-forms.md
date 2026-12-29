@@ -17,6 +17,7 @@ Every skill declares a required `rizzplay` block so the deck compiles both stand
 - `always`: deliver in every session without waiting for triggers. `priority`: `critical`, `high`, `normal`, or `low` (use `priorityWhen` for conditional priority).
 - `triggers`: `tools`, `pathContains`, `commandMatches`, `outputMatches`, `promptMatches`, `requestMatches`.
 - `followUpCheck?` (optional on `skill.rizzplay`, reminders, and conditional instructions): history-observable work condition (`tools`, `pathContains`, `commandMatches`) used by `rizzstructions adherence` to measure whether a delivery was followed.
+- `situationCheck?` (optional wherever `followUpCheck` is allowed, with the same conditions): history-observable work condition showing whether the situation of the rizz occurred; compiled into the rizzplay alongside `followUpCheck` so `rizzstructions adherence` can classify deliveries as `not-needed` instead of `not-followed`.
 - `forms` follow the canonical definition in `rizzstructions/docs/reference.md` ("Canonical prompt forms"): `brief` covers the normal case alone (action, exact command(s) from `full`, most-broken rule; extend conditionally via whole-sentence `briefParts`), and `nudge` is a ~10-word reminder of an action already read.
 
 ### Finding `conditionalInstructions` for a deck
