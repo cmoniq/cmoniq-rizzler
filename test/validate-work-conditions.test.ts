@@ -20,11 +20,12 @@ const EVERY_CONDITION: Json = {
   promptMatches: "deploy",
   requestMatches: "\\bbugs?\\b",
   namesPath: ["src/api/"],
+  addsText: " as any",
   contractPhases: ["validated"],
 }
 
-/** The conditions of the trigger of a skill: a phase belongs to the request contract, a named path to an instruction. */
-const { contractPhases: _phase, namesPath: _named, ...EVERY_CONDITION_OF_A_SKILL } = EVERY_CONDITION
+/** The conditions of the trigger of a skill: a phase belongs to the request contract, a named path and a written text to an instruction. */
+const { contractPhases: _phase, namesPath: _named, addsText: _written, ...EVERY_CONDITION_OF_A_SKILL } = EVERY_CONDITION
 
 /** The history-observable conditions allowed in an optional followUpCheck. */
 const EVERY_FOLLOW_UP_CONDITION: Json = {
@@ -106,10 +107,11 @@ for (const { name, where, known, put } of PLACES) {
   })
 }
 
-test("the trigger of a skill knows neither the phase of the request contract nor a named path", () => {
+test("the trigger of a skill knows neither the phase of the request contract nor a named path nor a written text", () => {
   const refusalFor = (conditions: Json) => refusalOf((deck) => PLACES[0]!.put(deck, conditions))
   assert.match(refusalFor({ contractPhases: ["validated"] }), /names contractPhases, which is no predicate/)
   assert.match(refusalFor({ namesPath: ["src/api/"] }), /names namesPath, which is no predicate/)
+  assert.match(refusalFor({ addsText: " as any" }), /names addsText, which is no predicate/)
 })
 
 test("followUpCheck accepts only history-observable conditions (tools, pathContains, commandMatches)", () => {
@@ -187,4 +189,12 @@ test("a value that matches never or always is refused at every place, with the v
       assert.match(answer, new RegExp(refusal.source.replace("PLACE", `.*${literal(where)}`)), `${where}: ${answer}`)
     }
   }
+})
+
+test("a written text is one text of one line, read literally", () => {
+  const refusalFor = (text: unknown) => refusalOf((deck) => PLACES[4]!.put(deck, { addsText: text }))
+  for (const text of ["asyncio.gather(", " as any", "[", "a\\nb", "Größe"]) assert.equal(refusalFor(text), "", text)
+  assert.match(refusalFor([" as any"]), /the addsText of .* is \[" as any"\], and that is not a text\.[\s\S]*Fix: Write one text, not a list/)
+  for (const text of ["", "  "]) assert.match(refusalFor(text), /and an empty text stands in every line\.[\s\S]*Fix: Write the text/)
+  for (const text of ["a\nb", "a\r\n"]) assert.match(refusalFor(text), /and no line holds a line break, so it matches never\.[\s\S]*Fix: Write a text of one line/)
 })

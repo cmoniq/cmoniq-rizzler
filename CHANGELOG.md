@@ -2,6 +2,12 @@
 
 All notable changes to `@cmoniq/cmoniq-rizzler` are documented in this file.
 
+## 0.8.0 - 2026-12-30
+
+### Added
+
+- Support the `addsText` condition in both `trigger` and `until` of reminders and conditional instructions so rizzdeck rules can match lines newly added to a file.
+
 ## 0.7.0 - 2026-12-29
 
 ### Added

@@ -69,6 +69,8 @@ export interface RizzdeckWorkCondition {
   readonly commandMatches?: string
   /** The files or folders of which the path of a tool call or a shell command has to name one. */
   readonly namesPath?: readonly string[]
+  /** The text that a line has to hold which a tool call added to a file of a git repository; read literally. */
+  readonly addsText?: string
   readonly outputMatches?: string
   readonly promptMatches?: string
   /** The pattern the agent's reading of an open request has to match. */
@@ -90,6 +92,7 @@ export const RIZZDECK_SKILL_CONDITIONS = [
 export const RIZZDECK_WORK_CONDITIONS = [
   ...RIZZDECK_SKILL_CONDITIONS,
   "namesPath",
+  "addsText",
   "contractPhases",
 ] as const satisfies readonly (keyof RizzdeckWorkCondition)[]
 

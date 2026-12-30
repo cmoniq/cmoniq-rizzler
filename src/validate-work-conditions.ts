@@ -14,7 +14,8 @@ import { checkAllowedKeys, checkText } from "./validate-checks.js"
 /**
  * Why the value of a predicate matches never or always, or nothing when it can tell one moment
  * from another. A predicate whose name ends in `Matches` holds a pattern, and `rizzstructions`
- * compiles it without regard to case; every other predicate holds a list of words.
+ * compiles it without regard to case; `addsText` holds one literal text; every other predicate
+ * holds a list of words.
  */
 function faultOfValue(name: string, value: unknown): { readonly cause: string; readonly wayOut: string } | undefined {
   if (name.endsWith("Matches")) {
@@ -29,6 +30,12 @@ function faultOfValue(name: string, value: unknown): { readonly cause: string; r
         wayOut: "Write a pattern that compiles.",
       }
     }
+  }
+  if (name === "addsText") {
+    if (typeof value !== "string") return { cause: "that is not a text.", wayOut: "Write one text, not a list." }
+    if (value.trim() === "") return { cause: "an empty text stands in every line.", wayOut: "Write the text, or take the predicate out." }
+    if (/[\r\n]/.test(value)) return { cause: "no line holds a line break, so it matches never.", wayOut: "Write a text of one line." }
+    return undefined
   }
   if (!Array.isArray(value) || value.some((word) => typeof word !== "string")) {
     return { cause: "that is not a list of words.", wayOut: "Write the words as a list of texts." }
