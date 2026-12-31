@@ -5,7 +5,7 @@
  * rizzdeck, the config files, the push function, every skill file and every rizzplay that
  * rizzler wrote. The registry of the tools of the machine holds it under the name of the tool.
  */
-import { expandTilde, type CmoniqPushFunction, type CmoniqToolEntry, type CmoniqToolsRegistry } from "@cmoniq/cmoniq-config"
+import { expandTilde, type CmoniqPushFunction, type CmoniqToolEntry, type CmoniqToolService, type CmoniqToolsRegistry } from "@cmoniq/cmoniq-config"
 import { idePluginSlotStatus, resolveInterfaceModulePath, type AgenticIde } from "@cmoniq/cmoniq-ide-adapter"
 
 /** The name of rizzstructions in the registry of the tools of the machine. */
@@ -141,6 +141,8 @@ export function recordOf(
     readonly nativeSkills: readonly string[]
     readonly rizzplays: readonly string[]
     readonly inputsHash: string
+    /** The service of the tool as the deck of the tool names it; absent when the deck names none. */
+    readonly service: CmoniqToolService | undefined
   },
 ): CmoniqToolEntry {
   const next: Record<string, unknown> = { ...entry }
@@ -149,6 +151,16 @@ export function recordOf(
   if (record.pushFunction !== undefined) next["pushFunction"] = record.pushFunction
   next["nativeSkills"] = [...record.nativeSkills].sort()
   next["inputsHash"] = record.inputsHash
+  if (record.service !== undefined) {
+    next["service"] = {
+      command: [...record.service.command],
+      healthUrl: record.service.healthUrl,
+      needsConfig: record.service.needsConfig,
+    }
+  } else {
+    // The deck of the tool names no service, so the entry holds no service.
+    delete next["service"]
+  }
   if (record.rizzplays.length > 0) {
     next["rizzplay"] = record.rizzplays[0]
     next["rizzplays"] = [...record.rizzplays]

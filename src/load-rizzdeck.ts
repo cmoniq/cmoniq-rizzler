@@ -109,10 +109,16 @@ export function loadRizzdeck(path: string): Rizzdeck {
     tool: document["tool"] as string,
     version: document["version"] as string,
     configDefaults: document["configDefaults"] as Record<string, unknown> | undefined,
+    ...(document["service"] !== undefined
+      ? { service: document["service"] as Rizzdeck["service"] }
+      : {}),
     conditions: document["conditions"] as Rizzdeck["conditions"],
     skills: (document["skills"] ?? []) as Rizzdeck["skills"],
     reminders: document["reminders"] as Rizzdeck["reminders"],
     conditionalInstructions: document["conditionalInstructions"] as Rizzdeck["conditionalInstructions"],
+    ...(document["contributions"] !== undefined
+      ? { contributions: document["contributions"] as Rizzdeck["contributions"] }
+      : {}),
     files,
     source: file,
   }

@@ -12,10 +12,12 @@ rizzdeck/
 | `schemaVersion` | `1` |
 | `tool`, `version` | Tool name (e.g. `rattorney`) and deck version |
 | `configDefaults?` | Base tool config beneath developer config files |
+| `service?` | The service of the tool: `command` (the arguments of the program that starts it), `healthUrl` (the address that answers whether it is healthy) and `needsConfig` (whether a configuration has to be there before it starts); `<tool> init` and `<tool> update` copy the three values into the entry of the tool in the tools registry |
 | `conditions?` | Named deck conditions |
 | `skills[]` | Usage skills (`id`, `title`, `description`, `license?`, `rizzplay`, `adherenceChecks?`, `sections[]`) |
 | `reminders[]?` | Session reminders (`id`, `title`, `situation?`, `triggers?`, `adherenceChecks?`, `forms`, `standaloneFallback`) |
 | `conditionalInstructions[]?` | Event-triggered instructions (`adherenceChecks?` allowed) |
+| `contributions[]?` | Declarative live-guidance templates (`id`, `label`, `on`, `factKeys`, `forms`, optional `wireId`, `supersedesLegacyRuleId`, `match`, `pace`, `maxAgeMs`, `settledBy`, `followUpCheck`/`followUpChecks`, `situationCheck`, `adherenceChecks?`; zero executable payloads) |
 
 ```json
 {

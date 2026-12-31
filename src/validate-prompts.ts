@@ -17,7 +17,14 @@ import {
 } from "./validate-checks.js"
 import type { SectionsOfSkills } from "./validate-skills.js"
 import { checkAdherenceChecks } from "./validate-adherence-checks.js"
-import { checkFollowUpCheck, checkSituation, checkSituationCheck, checkTrigger, checkUntil } from "./validate-work-conditions.js"
+import {
+  checkFollowUpCheck,
+  checkFollowUpChecks,
+  checkSituation,
+  checkSituationCheck,
+  checkTrigger,
+  checkUntil,
+} from "./validate-work-conditions.js"
 import type { Rizzdeck } from "./types.js"
 
 const REMINDER_ALLOWED_KEYS = [
@@ -33,6 +40,7 @@ const REMINDER_ALLOWED_KEYS = [
   "trigger",
   "until",
   "followUpCheck",
+  "followUpChecks",
   "situationCheck",
   "adherenceChecks",
   "forms",
@@ -50,6 +58,7 @@ const INSTRUCTION_ALLOWED_KEYS = [
   "trigger",
   "until",
   "followUpCheck",
+  "followUpChecks",
   "situationCheck",
   "adherenceChecks",
   "forms",
@@ -203,6 +212,7 @@ export function checkPrompts(
       checkTrigger(prompt["trigger"], where, problems)
       checkUntil(prompt["until"], where, problems)
       checkFollowUpCheck(prompt["followUpCheck"], where, problems)
+      checkFollowUpChecks(prompt["followUpChecks"], where, problems)
       checkSituationCheck(prompt["situationCheck"], where, problems)
       checkAdherenceChecks(prompt["adherenceChecks"], where, deckFolder, seenCheckIds, problems)
       checkForms(prompt["forms"], where, problems, deck.files)

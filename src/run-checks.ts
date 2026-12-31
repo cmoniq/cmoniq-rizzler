@@ -186,6 +186,18 @@ function collectMatchingChecks(decks: readonly Rizzdeck[], where: RizzdeckAdhere
         })
       }
     }
+    for (const contribution of deck.contributions ?? []) {
+      for (const entry of contribution.adherenceChecks ?? []) {
+        if (entry.where !== where) continue
+        checks.push({
+          id: entry.id,
+          rizzId: contribution.wireId ?? `${deck.tool}/${contribution.id}`,
+          where,
+          deck: deck.source,
+          script: resolve(deckFolder, entry.run),
+        })
+      }
+    }
   }
   return checks
 }
@@ -199,6 +211,7 @@ function executeCheckScript(
   authorSession: string | undefined,
 ): AdherenceCheckResult {
   const args = ["--repo", repoRoot, "--base", base, ...(head !== undefined ? ["--head", head] : [])]
+  // connection: outside — a check script of a rizzdeck
   const child = spawnSync(item.script, args, {
     cwd: repoRoot,
     encoding: "utf8",

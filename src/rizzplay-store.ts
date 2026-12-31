@@ -11,6 +11,7 @@
 import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs"
 import { join } from "node:path"
 import { writeJsonConfigAtomic, xdgConfigHome, type CmoniqToolsRegistry } from "@cmoniq/cmoniq-config"
+import { connectTo } from "@cmoniq/cmoniq-logging"
 import { compileRizzplay, type Rizzplay } from "./compile-rizzplay.js"
 import { resolveRizzdeckConfig } from "./context.js"
 import { inputHashOf } from "./input-hash.js"
@@ -92,6 +93,7 @@ export function readStoredRizzplay(path: string): StoredRizzplay | undefined {
 
 /** Write the rizzplay of a tool and a surface into the store of the machine. */
 export function writeStoredRizzplay(path: string, stored: StoredRizzplay): string {
+  connectTo("rizzstructions", "file")
   return writeJsonConfigAtomic(path, stored)
 }
 

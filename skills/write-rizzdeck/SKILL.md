@@ -22,10 +22,12 @@ rizzdeck/
 | `schemaVersion` | `1` |
 | `tool`, `version` | Tool name (e.g. `rattorney`) and deck version |
 | `configDefaults?` | Base tool config beneath developer config files |
+| `service?` | The service of the tool: `command` (the arguments of the program that starts it), `healthUrl` (the address that answers whether it is healthy) and `needsConfig` (whether a configuration has to be there before it starts); `<tool> init` and `<tool> update` copy the three values into the entry of the tool in the tools registry |
 | `conditions?` | Named deck conditions |
 | `skills[]` | Usage skills (`id`, `title`, `description`, `license?`, `rizzplay`, `adherenceChecks?`, `sections[]`) |
 | `reminders[]?` | Session reminders (`id`, `title`, `situation?`, `triggers?`, `adherenceChecks?`, `forms`, `standaloneFallback`) |
 | `conditionalInstructions[]?` | Event-triggered instructions (`adherenceChecks?` allowed) |
+| `contributions[]?` | Declarative live-guidance templates (`id`, `label`, `on`, `factKeys`, `forms`, optional `wireId`, `supersedesLegacyRuleId`, `match`, `pace`, `maxAgeMs`, `settledBy`, `followUpCheck`/`followUpChecks`, `situationCheck`, `adherenceChecks?`; zero executable payloads) |
 
 ```json
 {
@@ -127,8 +129,9 @@ Every skill declares a required `rizzplay` block so the deck compiles both stand
 
 - `always`: deliver in every session without waiting for triggers. `priority`: `critical`, `high`, `normal`, or `low` (use `priorityWhen` for conditional priority).
 - `triggers`: `tools`, `pathContains`, `commandMatches`, `outputMatches`, `promptMatches`, `requestMatches`.
-- `followUpCheck?` (optional on `skill.rizzplay`, reminders, and conditional instructions): history-observable work condition (`tools`, `pathContains`, `commandMatches`) used by `rizzstructions adherence` to measure whether a delivery was followed.
-- `situationCheck?` (optional wherever `followUpCheck` is allowed, with the same conditions): history-observable work condition showing whether the situation of the rizz occurred; compiled into the rizzplay alongside `followUpCheck` so `rizzstructions adherence` can classify deliveries as `not-needed` instead of `not-followed`.
+- `followUpCheck?` / `followUpChecks?` (optional on `skill.rizzplay`, reminders, conditional instructions, and contributions): history-observable work condition(s) (`tools`, `pathContains`, `commandMatches`) used by `rizzstructions adherence` to measure whether a delivery was followed (`followUpChecks` accepts alternatives such as MCP tool OR CLI command).
+- `situationCheck?` (optional wherever `followUpCheck` / `followUpChecks` is allowed, with the same conditions): history-observable work condition showing whether the situation of the rizz occurred; compiled into the rizzplay so `rizzstructions adherence` can classify deliveries as `not-needed` instead of `not-followed`.
+- `contributions[]?` (optional top-level list): declarative owner-defined live guidance templates compiled into the rizzplay with a deterministic `ref` (`<tool>/<id>`) and `digest` (`sha256:<hex>`). Templates use literal `{{factKey}}` placeholders (every placeholder must be listed in `factKeys`) and never hold executable payloads; dynamic facts arrive separately over `POST /state` (`contribute`).
 - `forms` follow the canonical definition in `rizzstructions/docs/reference.md` ("Canonical prompt forms"): `brief` covers the normal case alone (action, exact command(s) from `full`, most-broken rule; extend conditionally via whole-sentence `briefParts`), and `nudge` is a ~10-word reminder of an action already read.
 
 ### Finding `conditionalInstructions` for a deck

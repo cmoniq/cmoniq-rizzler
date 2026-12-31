@@ -52,7 +52,7 @@ function faultOfValue(name: string, value: unknown): { readonly cause: string; r
  * opens on everything opens on nothing in particular. Such a condition is refused, and so is a
  * predicate the place does not know - a name that is misspelled would answer to everything too.
  */
-function checkWorkCondition(
+export function checkWorkCondition(
   condition: unknown,
   where: string,
   known: readonly string[],
@@ -189,6 +189,22 @@ export function checkUntil(until: unknown, where: string, problems: RizzdeckProb
 export function checkFollowUpCheck(followUpCheck: unknown, where: string, problems: RizzdeckProblem[]): void {
   if (followUpCheck === undefined) return
   checkWorkCondition(followUpCheck, `the followUpCheck of ${where}`, RIZZDECK_FOLLOW_UP_CONDITIONS, problems)
+}
+
+/** Check optional alternative follow-up checks (satisfied when any check matches). */
+export function checkFollowUpChecks(followUpChecks: unknown, where: string, problems: RizzdeckProblem[]): void {
+  if (followUpChecks === undefined) return
+  if (!Array.isArray(followUpChecks) || followUpChecks.length === 0) {
+    problems.push({
+      cause: `the followUpChecks of ${where} is not a non-empty list.`,
+      nearest: "followUpChecks is a list of history-observable follow-up check alternatives.",
+      wayOut: `Write followUpChecks of ${where} as a non-empty list, or omit it.`,
+    })
+    return
+  }
+  followUpChecks.forEach((entry, index) =>
+    checkWorkCondition(entry, `the followUpChecks[${index}] of ${where}`, RIZZDECK_FOLLOW_UP_CONDITIONS, problems),
+  )
 }
 
 /** Check the optional situation check of a skill, reminder, or conditional instruction. */

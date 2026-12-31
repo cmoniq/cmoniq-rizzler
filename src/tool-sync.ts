@@ -297,6 +297,7 @@ export function syncToolSkills(input: ToolSyncInput): ToolSyncReport {
       nativeSkills: [...owned],
       rizzplays,
       inputsHash: hash,
+      service: deck.service,
     })
     // The entry of the tool is written only when it is not in step: a command that changes
     // nothing writes nothing.

@@ -257,6 +257,7 @@ function buildStopMessage(
  */
 async function importModule(path: string): Promise<Record<string, unknown>> {
   try {
+    // connection: outside — the push function that a tool registered
     return (await import(pathToFileURL(path).href)) as Record<string, unknown>
   } catch (cause) {
     const reason = cause instanceof Error ? cause.message : String(cause)

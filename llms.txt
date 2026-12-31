@@ -20,5 +20,5 @@ Single-source rizzdeck compiler for native IDE skills and rizzplays.
 - `rizzler compile <deck> --check --json`: Verify compiled skills and rizzplay match the deck without writing files.
 - `rizzler check-tool <tool> --json`: Check a tool's installed skills and rizzplays across every IDE.
 - `rizzler init --yes --json`: Install rizzler's bundled `write-rizzdeck` skill and register rizzler; without `--yes` the init previews the change, writes nothing and names the command that applies it.
-- `rizzler doctor --json`: Verify rizzler's installed skills and registry entry are in step.
+- `rizzler doctor --json`: Verify rizzler's installed skills and registry entry are in step, that the running service of every Cmoniq tool carries the installed version, and that every IDE hook of the machine answers.
 - `rizzler uninstall --json`: Remove rizzler's installed skills, rizzplay, and registry entry.

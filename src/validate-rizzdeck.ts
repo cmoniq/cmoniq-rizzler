@@ -11,7 +11,9 @@ import { formatRizzdeckProblems, RizzdeckValidationError, type RizzdeckProblem }
 import { checkPredicate, findConditionCycle } from "./validate-predicates.js"
 import { checkSkills } from "./validate-skills.js"
 import { checkPrompts } from "./validate-prompts.js"
+import { checkContributions } from "./validate-contributions.js"
 import { checkAllowedKeys, checkText } from "./validate-checks.js"
+import { checkService } from "./validate-service.js"
 import { RIZZDECK_DOCUMENT_KEYS, RIZZDECK_SCHEMA_VERSION, type Rizzdeck } from "./types.js"
 
 const ROOT_ALLOWED_KEYS = [
@@ -19,10 +21,12 @@ const ROOT_ALLOWED_KEYS = [
   "tool",
   "version",
   "configDefaults",
+  "service",
   "conditions",
   "skills",
   "reminders",
   "conditionalInstructions",
+  "contributions",
 ] as const
 
 const ROOT_OBJECT_ALLOWED_KEYS = [...ROOT_ALLOWED_KEYS, "files", "source"] as const
@@ -90,8 +94,10 @@ export function validateRizzdeck(deck: Rizzdeck): void {
 
   checkHeader(deck, problems)
   checkConditions(deck, problems, knownConditions)
+  checkService(deck.service as unknown, problems)
   const sectionsOfSkills = checkSkills(deck, problems, knownConditions, deckFolder, seenCheckIds)
   checkPrompts(deck, problems, knownConditions, sectionsOfSkills, deckFolder, seenCheckIds)
+  checkContributions(deck, problems, knownConditions, deckFolder, seenCheckIds)
 
   const cycle = findConditionCycle(deck.conditions ?? {})
   if (cycle !== undefined) {

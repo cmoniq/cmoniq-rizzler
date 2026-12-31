@@ -2,6 +2,25 @@
 
 All notable changes to `@cmoniq/cmoniq-rizzler` are documented in this file.
 
+## 0.9.0 - 2026-12-31
+
+### added
+
+- name the new checks of the doctor in llms.txt (SRQ-RZL-012)
+- make the doctor report a wrong service version and a silent IDE hook (SRQ-RZL-012)
+- record the service command, the health address and the configuration need of a tool in the tools registry (SRQ-RZL-013)
+- validate and compile declarative contributions in rizzdecks and rizzplays (SRQ-RZL-001, SRQ-RZL-002, SRQ-RIZ-109)
+
+### fixed
+
+- ask the service of a tool on the health address of its record (SRQ-RZL-012)
+- declare the outgoing call of the doctor (SRQ-HRN-148, SRQ-RZL-012)
+
+### Documentation
+
+- name the new checks of the doctor in the spec and the readme (SRQ-RZL-012)
+- the readme describes the service section of a rizzdeck (SRQ-RZL-013)
+
 ## 0.8.0 - 2026-12-30
 
 ### Added

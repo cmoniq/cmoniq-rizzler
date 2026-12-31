@@ -80,7 +80,9 @@ const rizzplay = compileRizzplay(deck, context)
 
 ## Rizzdeck structure and conditions
 
-A rizzdeck contains `rizzdeck.json` (`schemaVersion: 1`, `tool`, `version`, `skills[]`, optional `configDefaults`, `conditions`, `reminders`, `conditionalInstructions`) and shared Markdown slice files under `slices/`. Each skill defines `id`, `title`, `description`, `sections`, and its `rizzplay` metadata (including optional history-observable `followUpCheck` conditions `tools`, `pathContains`, and `commandMatches` on `skill.rizzplay`, reminders, and conditional instructions) so every deck compiles cleanly to both native `SKILL.md` files and rizzplays.
+A rizzdeck contains `rizzdeck.json` (`schemaVersion: 1`, `tool`, `version`, `skills[]`, optional `configDefaults`, `service`, `conditions`, `reminders`, `conditionalInstructions`) and shared Markdown slice files under `slices/`. Each skill defines `id`, `title`, `description`, `sections`, and its `rizzplay` metadata (including optional history-observable `followUpCheck` conditions `tools`, `pathContains`, and `commandMatches` on `skill.rizzplay`, reminders, and conditional instructions) so every deck compiles cleanly to both native `SKILL.md` files and rizzplays.
+
+The optional `service` of a deck names the service of the tool: `command` (the arguments of the program that starts it), `healthUrl` (the address that answers whether it is healthy) and `needsConfig` (whether a configuration has to be there before it starts). `<tool> init` and `<tool> update` copy these three values into the entry of the tool in the tools registry (`~/.config/cmoniq/cmoniq-tools.json`), so that every program of the machine can run and check the service without knowing the tool.
 
 Conditions evaluate dotted paths under `config`, `tools`, or `target` using `all`, `any`, `not`, `eq`, `neq`, `in`, `exists`, and `condition` references. Validation rejects unknown fields at every object level of `rizzdeck.json`, missing slice files, undefined or cyclic conditions, and invalid work or `followUpCheck` predicates in one refusal while writing zero files.
 
@@ -106,7 +108,7 @@ rizzler uninstall [--dry-run] [--json]
 - An option the command does not take is refused by its name, and so is a word that stands behind `--help`, `-h`, `help`, `--version` or `-V`.
 - `compile --check` exits `1` on drift and prints the exact command to regenerate each file.
 - `run-checks` validates all Git-tracked `rizzdeck.json` files first, executes matching check scripts without a shell (`0` = `passed`, `10` = `failed`, `11` = `not-applicable`, any other exit/signal/spawn error = `error`), prints findings and exits `1` on any `failed` or `error` result, and logs one cmon-logging event `rizzler.adherence_check.finished` per finished script (`check`, `rizz_id`, `where`, `result`, and `author_session` when the checked branch is `session/<id>`).
-- `init`, `update`, `doctor`, and `uninstall` manage `rizzler`'s own bundled `write-rizzdeck` skill and registry entry.
+- `init`, `update`, `doctor`, and `uninstall` manage `rizzler`'s own bundled `write-rizzdeck` skill and registry entry. The doctor also reports a running service of a Cmoniq tool with another version than the installed one and an IDE hook that gives no answer.
 - `init` writes nothing without `--yes`: it previews the change, says what it would write, and names the command that applies it.
 - Exit codes: `0` succeeded, `1` validation/drift failure or an `init` that ran without `--yes`, `2` usage error.
 

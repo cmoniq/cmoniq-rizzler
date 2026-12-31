@@ -7,6 +7,10 @@
  * and the target of the machine.
  */
 
+import type { CmoniqToolService } from "@cmoniq/cmoniq-config"
+import type { RizzdeckContribution } from "./contribution-types.js"
+export * from "./contribution-types.js"
+
 /** The version of the schema of a rizzdeck that this library understands. */
 export const RIZZDECK_SCHEMA_VERSION = 1
 
@@ -196,6 +200,7 @@ export interface RizzdeckRizzplay {
   readonly priorityWhen?: RizzdeckPriorityWhen
   readonly triggers?: readonly RizzdeckTrigger[]
   readonly followUpCheck?: RizzdeckFollowUpCheck
+  readonly followUpChecks?: readonly RizzdeckFollowUpCheck[]
   readonly situationCheck?: RizzdeckSituationCheck
   readonly forms: { readonly brief: string; readonly nudge: string }
   readonly briefParts?: readonly RizzdeckDescriptionPart[]
@@ -252,6 +257,7 @@ export interface RizzdeckReminder {
   readonly trigger?: RizzdeckTriggerWindow
   readonly until?: RizzdeckUntil
   readonly followUpCheck?: RizzdeckFollowUpCheck
+  readonly followUpChecks?: readonly RizzdeckFollowUpCheck[]
   readonly situationCheck?: RizzdeckSituationCheck
   readonly adherenceChecks?: readonly RizzdeckAdherenceCheck[]
   readonly forms: RizzdeckForms
@@ -270,6 +276,7 @@ export interface RizzdeckConditionalInstruction {
   readonly trigger?: RizzdeckTriggerWindow
   readonly until?: RizzdeckUntil
   readonly followUpCheck?: RizzdeckFollowUpCheck
+  readonly followUpChecks?: readonly RizzdeckFollowUpCheck[]
   readonly situationCheck?: RizzdeckSituationCheck
   readonly adherenceChecks?: readonly RizzdeckAdherenceCheck[]
   readonly forms: RizzdeckForms
@@ -285,10 +292,17 @@ export interface Rizzdeck {
   readonly tool: string
   readonly version: string
   readonly configDefaults?: Record<string, unknown>
+  /**
+   * The service of the tool: the command that starts it, its health address and whether the tool
+   * needs a configuration before it starts. The init and the update of the tool write these three
+   * values into the entry of the tool in the registry of the tools of the machine.
+   */
+  readonly service?: CmoniqToolService
   readonly conditions?: Readonly<Record<string, RizzdeckPredicate>>
   readonly skills: readonly RizzdeckSkill[]
   readonly reminders?: readonly RizzdeckReminder[]
   readonly conditionalInstructions?: readonly RizzdeckConditionalInstruction[]
+  readonly contributions?: readonly RizzdeckContribution[]
   /** The text of every file the deck refers to, by its name relative to the rizzdeck folder. */
   readonly files: Readonly<Record<string, string>>
   /** The rizzdeck.json the deck was loaded from. */

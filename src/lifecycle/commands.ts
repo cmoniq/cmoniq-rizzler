@@ -16,6 +16,7 @@ import {
 } from "../commands.js"
 import { skillsReport } from "../skills-report.js"
 import { refuse } from "../usage.js"
+import { formatDoctorConnectionLines } from "@cmoniq/cmoniq-map"
 import { doctorRizzler, type RizzlerDoctorReport } from "./doctor.js"
 import { uninstallRizzler } from "./uninstall.js"
 import { updateRizzler } from "./update.js"
@@ -86,9 +87,11 @@ export function doctorCommand(parsed: ParsedArgs, io: RizzlerIo): number {
     io.out(`${JSON.stringify({ command: "doctor", ...report }, null, 2)}\n`)
     return report.ok ? EXIT_OK : EXIT_FAILED
   }
+  const mapLines = formatDoctorConnectionLines(report.connections)
   if (report.ok) {
     io.out("the machine is in step with the rizzler:\n")
     for (const check of report.checks) io.out(`  ok   ${check.name}: ${check.detail}\n`)
+    for (const line of mapLines) io.out(`  map  ${line}\n`)
     return EXIT_OK
   }
   const lines = ["the machine is not in step with the rizzler:"]
@@ -96,6 +99,7 @@ export function doctorCommand(parsed: ParsedArgs, io: RizzlerIo): number {
     const way = check.remediation === undefined ? "" : ` - run: ${check.remediation}`
     lines.push(`  ${check.ok ? "ok  " : "FAIL"} ${check.name}: ${check.detail}${way}`)
   }
+  for (const line of mapLines) lines.push(`  map  ${line}`)
   io.err(refuse(lines.join("\n")))
   return EXIT_FAILED
 }

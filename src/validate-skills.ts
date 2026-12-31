@@ -10,7 +10,7 @@ import type { RizzdeckProblem } from "./errors.js"
 import { checkPredicate } from "./validate-predicates.js"
 import { checkAllowedKeys, checkCallout, checkPriority, checkPriorityWhen, checkText, checkWhen } from "./validate-checks.js"
 import { checkAdherenceChecks } from "./validate-adherence-checks.js"
-import { checkFollowUpCheck, checkSituationCheck, checkTriggers } from "./validate-work-conditions.js"
+import { checkFollowUpCheck, checkFollowUpChecks, checkSituationCheck, checkTriggers } from "./validate-work-conditions.js"
 import { RIZZDECK_SKILL_CONDITIONS, type Rizzdeck } from "./types.js"
 
 /** The sections of every skill of the deck, by the name of the skill. */
@@ -84,7 +84,7 @@ function checkRizzplay(
   }
   checkAllowedKeys(
     rizzplay,
-    ["always", "priority", "priorityWhen", "triggers", "followUpCheck", "situationCheck", "forms", "briefParts"],
+    ["always", "priority", "priorityWhen", "triggers", "followUpCheck", "followUpChecks", "situationCheck", "forms", "briefParts"],
     `${where}.rizzplay`,
     problems,
   )
@@ -99,6 +99,7 @@ function checkRizzplay(
   checkPriorityWhen(rizzplay["priorityWhen"], `${where}.rizzplay`, problems, knownConditions)
   checkTriggers(rizzplay["triggers"], `${where}.rizzplay`, RIZZDECK_SKILL_CONDITIONS, problems)
   checkFollowUpCheck(rizzplay["followUpCheck"], `${where}.rizzplay`, problems)
+  checkFollowUpChecks(rizzplay["followUpChecks"], `${where}.rizzplay`, problems)
   checkSituationCheck(rizzplay["situationCheck"], `${where}.rizzplay`, problems)
   const forms = rizzplay["forms"]
   if (!isPlainObject(forms)) {

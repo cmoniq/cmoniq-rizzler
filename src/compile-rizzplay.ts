@@ -12,6 +12,7 @@ import { readDeckFile } from "./read-deck-file.js"
 import type { RizzdeckContext } from "./context.js"
 import { evaluateRizzdeckPredicate } from "./predicates.js"
 import { validateRizzdeck } from "./validate-rizzdeck.js"
+import { computeContributionDigest, type RizzplayContribution } from "./contribution-types.js"
 import type {
   Rizzdeck,
   RizzdeckFollowUpCheck,
@@ -48,6 +49,8 @@ export interface RizzplaySkill {
   readonly triggers: readonly RizzdeckTrigger[]
   /** Optional history-observable condition proving the follow-up action was carried out. */
   readonly followUpCheck?: RizzdeckFollowUpCheck
+  /** Optional alternative follow-up conditions (satisfied when any condition matches). */
+  readonly followUpChecks?: readonly RizzdeckFollowUpCheck[]
   /** Optional history-observable condition showing that the situation of the skill occurred. */
   readonly situationCheck?: RizzdeckSituationCheck
   /** The emphasis of the active slices. */
@@ -70,6 +73,7 @@ export interface RizzplayPrompt {
   readonly trigger?: RizzdeckTriggerWindow
   readonly until?: RizzdeckUntil
   readonly followUpCheck?: RizzdeckFollowUpCheck
+  readonly followUpChecks?: readonly RizzdeckFollowUpCheck[]
   readonly situationCheck?: RizzdeckSituationCheck
   readonly forms: RizzplayForms
   readonly standaloneFallback?: RizzdeckStandaloneFallback
@@ -88,6 +92,8 @@ export interface Rizzplay {
   readonly skills: readonly RizzplaySkill[]
   readonly reminders: readonly RizzplayPrompt[]
   readonly conditionalInstructions: readonly RizzplayPrompt[]
+  /** Optional compiled owner-defined live guidance contributions (`SRQ-RIZ-109`). */
+  readonly contributions?: readonly RizzplayContribution[]
 }
 
 /** The priority of a prompt: the one of the deck, or the one of its priorityWhen. */
@@ -122,6 +128,9 @@ function inputHashOf(deck: Rizzdeck, context: RizzdeckContext): string {
       skills: deck.skills.map(withoutAdherenceChecks),
       reminders: (deck.reminders ?? []).map(withoutAdherenceChecks),
       conditionalInstructions: (deck.conditionalInstructions ?? []).map(withoutAdherenceChecks),
+      ...((deck.contributions ?? []).length > 0
+        ? { contributions: (deck.contributions ?? []).map(withoutAdherenceChecks) }
+        : {}),
       files: deck.files,
     },
     context: {
@@ -161,6 +170,7 @@ export function compileRizzplay(deck: Rizzdeck, context: RizzdeckContext = {}): 
       ...(skill.rizzplay.priorityWhen !== undefined ? { priorityWhen: skill.rizzplay.priorityWhen } : {}),
       triggers: compiled.triggers,
       ...(skill.rizzplay.followUpCheck !== undefined ? { followUpCheck: skill.rizzplay.followUpCheck } : {}),
+      ...(skill.rizzplay.followUpChecks !== undefined ? { followUpChecks: skill.rizzplay.followUpChecks } : {}),
       ...(skill.rizzplay.situationCheck !== undefined ? { situationCheck: skill.rizzplay.situationCheck } : {}),
       emphasis: compiled.emphasis,
       forms: { full: renderSkillBody(compiled), brief, nudge: skill.rizzplay.forms.nudge },
@@ -183,6 +193,7 @@ export function compileRizzplay(deck: Rizzdeck, context: RizzdeckContext = {}): 
       ...(reminder.trigger !== undefined ? { trigger: reminder.trigger } : {}),
       ...(reminder.until !== undefined ? { until: reminder.until } : {}),
       ...(reminder.followUpCheck !== undefined ? { followUpCheck: reminder.followUpCheck } : {}),
+      ...(reminder.followUpChecks !== undefined ? { followUpChecks: reminder.followUpChecks } : {}),
       ...(reminder.situationCheck !== undefined ? { situationCheck: reminder.situationCheck } : {}),
       forms: {
         full: readDeckFile(deck, reminder.forms.fullFile).trim(),
@@ -207,6 +218,7 @@ export function compileRizzplay(deck: Rizzdeck, context: RizzdeckContext = {}): 
       ...(instruction.trigger !== undefined ? { trigger: instruction.trigger } : {}),
       ...(instruction.until !== undefined ? { until: instruction.until } : {}),
       ...(instruction.followUpCheck !== undefined ? { followUpCheck: instruction.followUpCheck } : {}),
+      ...(instruction.followUpChecks !== undefined ? { followUpChecks: instruction.followUpChecks } : {}),
       ...(instruction.situationCheck !== undefined ? { situationCheck: instruction.situationCheck } : {}),
       forms: {
         full: readDeckFile(deck, instruction.forms.fullFile).trim(),
@@ -219,6 +231,47 @@ export function compileRizzplay(deck: Rizzdeck, context: RizzdeckContext = {}): 
     })
   }
 
+  const contributions: RizzplayContribution[] = []
+  for (const contribution of deck.contributions ?? []) {
+    if (contribution.when !== undefined && !evaluateRizzdeckPredicate(contribution.when, context, conditions)) continue
+    const settledBy =
+      contribution.settledBy === undefined
+        ? undefined
+        : Array.isArray(contribution.settledBy)
+          ? [...contribution.settledBy]
+          : [contribution.settledBy]
+    const body: Omit<RizzplayContribution, "digest"> = {
+      id: contribution.id,
+      ref: `${deck.tool}/${contribution.id}`,
+      owner: deck.tool,
+      label: contribution.label,
+      ...(contribution.purpose !== undefined ? { purpose: contribution.purpose } : {}),
+      ...(contribution.wireId !== undefined ? { wireId: contribution.wireId } : {}),
+      ...(contribution.supersedesLegacyRuleId !== undefined
+        ? { supersedesLegacyRuleId: contribution.supersedesLegacyRuleId }
+        : {}),
+      on: [...contribution.on],
+      priority: priorityOf(contribution.priority, contribution.priorityWhen, context, conditions),
+      ...(contribution.priorityWhen !== undefined ? { priorityWhen: contribution.priorityWhen } : {}),
+      ...(contribution.cadence !== undefined ? { cadence: contribution.cadence } : {}),
+      factKeys: [...contribution.factKeys],
+      ...(contribution.factJoin !== undefined ? { factJoin: { ...contribution.factJoin } } : {}),
+      ...(contribution.match !== undefined ? { match: contribution.match } : {}),
+      ...(contribution.pace !== undefined ? { pace: contribution.pace } : {}),
+      ...(contribution.maxAgeMs !== undefined ? { maxAgeMs: contribution.maxAgeMs } : {}),
+      ...(settledBy !== undefined ? { settledBy } : {}),
+      ...(contribution.followUpCheck !== undefined ? { followUpCheck: contribution.followUpCheck } : {}),
+      ...(contribution.followUpChecks !== undefined ? { followUpChecks: contribution.followUpChecks } : {}),
+      ...(contribution.situationCheck !== undefined ? { situationCheck: contribution.situationCheck } : {}),
+      forms: {
+        full: readDeckFile(deck, contribution.forms.fullFile).trim(),
+        brief: contribution.forms.brief,
+        nudge: contribution.forms.nudge,
+      },
+    }
+    contributions.push({ ...body, digest: computeContributionDigest(body) })
+  }
+
   return {
     schemaVersion: 1,
     tool: deck.tool,
@@ -229,6 +282,7 @@ export function compileRizzplay(deck: Rizzdeck, context: RizzdeckContext = {}): 
     skills,
     reminders,
     conditionalInstructions,
+    ...(contributions.length > 0 ? { contributions } : {}),
   }
 }
 

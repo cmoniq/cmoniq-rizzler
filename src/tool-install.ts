@@ -291,6 +291,7 @@ export function installToolSkills(input: ToolInstallInput): ToolInstallReport {
       nativeSkills: [...owned],
       rizzplays,
       inputsHash: rizzplayInputHashOf(deckFolder, presentConfigFiles, registry),
+      service: deck.service,
     }))
   }
 
@@ -301,7 +302,8 @@ export function installToolSkills(input: ToolInstallInput): ToolInstallReport {
  * Remove the skills of a tool from the IDEs of the machine.
  *
  * Every skill file and every rizzplay that rizzler recorded for the tool is taken away, and the
- * entry of the tool loses the rizzdeck and the record of the skill files and of the rizzplay.
+ * entry of the tool loses the rizzdeck, the record of the skill files, the record of the rizzplay
+ * and the service of the tool, because all of them come from the deck of the tool.
  * A skill of the developer that rizzler never wrote stays as it is.
  */
 export function removeToolSkills(input: ToolRemoveInput): ToolRemoveReport {
@@ -330,6 +332,8 @@ export function removeToolSkills(input: ToolRemoveInput): ToolRemoveReport {
     delete next["rizzplay"]
     delete next["rizzplays"]
     delete next["inputsHash"]
+    // The service of the tool comes from its rizzdeck, and the deck of the tool is gone.
+    delete next["service"]
     upsertCmoniqToolEntry(registryPath, input.tool, next as CmoniqToolEntry)
   }
 

@@ -55,9 +55,10 @@ export function readRegistry(env: NodeJS.ProcessEnv): { tools: Record<string, Re
  * A deck with two skills and a reminder that reads the surface of the session.
  *
  * The reminder makes the deck read the surface, so that the store holds a rizzplay per surface;
- * the skills are compiled for every IDE.
+ * the skills are compiled for every IDE. A deck that names a service carries the three values of
+ * the service of the tool.
  */
-export function writeDeck(folder: string, tool: string): void {
+export function writeDeck(folder: string, tool: string, service?: Record<string, unknown>): void {
   mkdirSync(join(folder, "slices"), { recursive: true })
   mkdirSync(join(folder, "files"), { recursive: true })
   writeFileSync(join(folder, "slices", "overview.md"), "# Overview\n\nThe demo tool.\n", "utf8")
@@ -75,6 +76,7 @@ export function writeDeck(folder: string, tool: string): void {
     tool,
     version: "1.0.0",
     configDefaults: { features: { demo: true } },
+    ...(service === undefined ? {} : { service }),
     skills: [skill("use-demo"), skill("use-demo-notes")],
     reminders: [
       {
