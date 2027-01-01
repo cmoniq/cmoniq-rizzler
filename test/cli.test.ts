@@ -102,7 +102,7 @@ test("the synopsis of the README names the ways to ask for help and the version"
   assert.match(readme, /rizzler --version \| -V/)
 })
 
-test("the command line compiles the deck into the files of the tool", () => {
+test("WF-RZL-01: the command line compiles the deck into the files of the tool", () => {
   const folder = mkdtempSync(join(tmpdir(), "rizzler-cli-"))
   try {
     const skills = join(folder, "skills")
@@ -133,7 +133,7 @@ test("the compile --check of the command line names the drift and leaves with 1"
   }
 })
 
-test("the compile --check of the command line passes when the files are the files of the deck", () => {
+test("WF-RZL-01: the compile --check of the command line passes when the files are the files of the deck", () => {
   const folder = mkdtempSync(join(tmpdir(), "rizzler-cli-"))
   try {
     const skills = join(folder, "skills")
@@ -147,7 +147,7 @@ test("the compile --check of the command line passes when the files are the file
   }
 })
 
-test("the compile --check of the command line names the command that writes every differing file again", () => {
+test("WF-RZL-01: the compile --check of the command line names the command that writes every differing file again", () => {
   const folder = mkdtempSync(join(tmpdir(), "rizzler-cli-"))
   try {
     const skills = join(folder, "skills")
@@ -239,7 +239,7 @@ test("the command line refuses a skill that the deck does not compile", () => {
   }
 })
 
-test("the command line validates the deck and names the problems of a broken one", () => {
+test("WF-RZL-01: the command line validates the deck and names the problems of a broken one", () => {
   const folder = mkdtempSync(join(tmpdir(), "rizzler-cli-"))
   try {
     const deck = join(folder, "rizzdeck")

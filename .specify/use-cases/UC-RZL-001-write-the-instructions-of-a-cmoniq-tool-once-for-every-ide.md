@@ -2,7 +2,7 @@
 title: "UC-RZL-001 — Write the instructions of a Cmoniq tool once for every IDE"
 draft_state: ai-generated
 verified: 2026-12-13
-ai_reason: "Written from the requirements that Simon approved on 2026-12-13 (06_agents_working_directory/process-review/drafts/rizzler-requirements-v11.md), but not yet reviewed as a page."
+ai_reason: "Written from the requirements that the developer approved on 2026-12-13 (06_agents_working_directory/process-review/drafts/rizzler-requirements-v11.md), but not yet reviewed as a page."
 ---
 
 # UC-RZL-001 — Write the instructions of a Cmoniq tool once for every IDE
@@ -17,7 +17,7 @@ ai_reason: "Written from the requirements that Simon approved on 2026-12-13 (06_
 
 ## Story
 
-Simon wants readmeerkat to teach agents how to run its check. The agent writes the rizzdeck of
+the developer wants readmeerkat to teach agents how to run its check. The agent writes the rizzdeck of
 readmeerkat; `rizzler compile` writes `skills/use-readmeerkat/SKILL.md`. A slice that is named but missing
 stops the compile with the name of the file, until the agent adds it.
 

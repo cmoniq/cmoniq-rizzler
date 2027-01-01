@@ -43,7 +43,7 @@ test("isRizzdeckGeneratedSkillFile distinguishes rizzler-compiled skills from de
     "---",
     `name: ${JSON.stringify(skill.id)}`,
     'description: "Custom"',
-    'author: "Simon"',
+    'author: "the developer"',
     "---",
     "",
     "# Custom",

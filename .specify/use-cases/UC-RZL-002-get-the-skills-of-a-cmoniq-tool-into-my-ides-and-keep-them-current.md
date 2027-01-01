@@ -2,7 +2,7 @@
 title: "UC-RZL-002 — Get the skills of a Cmoniq tool into my IDEs and keep them current"
 draft_state: ai-generated
 verified: 2026-12-13
-ai_reason: "Written from the requirements that Simon approved on 2026-12-13 (06_agents_working_directory/process-review/drafts/rizzler-requirements-v11.md), but not yet reviewed as a page."
+ai_reason: "Written from the requirements that the developer approved on 2026-12-13 (06_agents_working_directory/process-review/drafts/rizzler-requirements-v11.md), but not yet reviewed as a page."
 ---
 
 # UC-RZL-002 — Get the skills of a Cmoniq tool into my IDEs and keep them current
@@ -17,9 +17,9 @@ ai_reason: "Written from the requirements that Simon approved on 2026-12-13 (06_
 
 ## Story
 
-Simon runs `readmeerkat init`. `use-readmeerkat` and `write-public-cmoniq-kit` appear in OpenCode and
+the developer runs `readmeerkat init`. `use-readmeerkat` and `write-public-cmoniq-kit` appear in OpenCode and
 Claude Code. A later version of readmeerkat drops a skill; `readmeerkat init` deletes that skill file,
-rewrites the one whose text changed, and leaves every skill that Simon wrote untouched.
+rewrites the one whose text changed, and leaves every skill that the developer wrote untouched.
 
 ## Trigger
 

@@ -25,7 +25,7 @@ function withIdes(run: (env: NodeJS.ProcessEnv) => void): void {
   })
 }
 
-test("the command line updates the installation of the rizzler on the machine", () => {
+test("WF-RZL-02: the command line updates the installation of the rizzler on the machine", () => {
   withIdes((env) => {
     const io = collector()
     assert.equal(runRizzler(["update"], io.io), 0)

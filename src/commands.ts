@@ -267,7 +267,7 @@ export function checkToolCommand(parsed: ParsedArgs, io: RizzlerIo): number {
     report = checkToolSkills({ tool })
   } catch (cause) {
     const reason = cause instanceof Error ? cause.message : String(cause)
-    io.err(refuse(`the installed skills of the tool "${tool}" could not be checked.`, reason))
+    io.err(`REFUSED: the installed skills of the tool "${tool}" could not be checked.\n${reason}\n`)
     return EXIT_FAILED
   }
   if (parsed.switches.has("json")) {

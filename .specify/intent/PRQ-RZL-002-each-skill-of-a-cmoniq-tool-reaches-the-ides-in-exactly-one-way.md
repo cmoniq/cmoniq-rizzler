@@ -2,7 +2,7 @@
 title: "PRQ-RZL-002 — Each skill of a Cmoniq tool reaches the IDEs in exactly one way"
 draft_state: ai-generated
 verified: 2026-12-13
-ai_reason: "Written from the requirements that Simon approved on 2026-12-13 (06_agents_working_directory/process-review/drafts/rizzler-requirements-v11.md), but not yet reviewed as a page."
+ai_reason: "Written from the requirements that the developer approved on 2026-12-13 (06_agents_working_directory/process-review/drafts/rizzler-requirements-v11.md), but not yet reviewed as a page."
 ---
 
 # PRQ-RZL-002 — Each skill of a Cmoniq tool reaches the IDEs in exactly one way
@@ -10,7 +10,7 @@ ai_reason: "Written from the requirements that Simon approved on 2026-12-13 (06_
 > **Vision:** [VIS-RZL-001](../vision/VIS-RZL-001-single-source-agent-instructions-compiled-for-every-adoption-mode.md)
 
 *Source: inferred by the agent from Vision 2 §3 ("tracking single-owner skill governance (`governedBy:
-"self"` vs. `"rizzstructions"`)", "never touch user-authored native skills") and Simon's "yes, do it" on
+"self"` vs. `"rizzstructions"`)", "never touch user-authored native skills") and the developer's "yes, do it" on
 2026-12-13 to one shared installation for every tool.*
 
 ## Statement

@@ -10,7 +10,7 @@ import { test } from "node:test"
 import { runRizzler } from "../src/cli.js"
 import { collector, DECK, withMachine } from "./cli-fixture.js"
 
-test("the command line checks the installed skills of a tool against its deck", () => {
+test("WF-RZL-02: the command line checks the installed skills of a tool against its deck", () => {
   withMachine((env, dir) => {
     mkdirSync(join(env["XDG_CONFIG_HOME"]!, "opencode", "plugins"), { recursive: true })
     mkdirSync(join(env["HOME"]!, ".claude", "plugins"), { recursive: true })
@@ -30,7 +30,7 @@ test("the command line checks the installed skills of a tool against its deck", 
   })
 })
 
-test("the command line names the recorded skill files that are not on the machine and the way out", () => {
+test("WF-RZL-02: the command line names the recorded skill files that are not on the machine and the way out", () => {
   withMachine((env, dir) => {
     const gone = join(dir, "gone", "use-tracehound", "SKILL.md")
     writeFileSync(
@@ -56,4 +56,25 @@ test("the command line refuses the check of a tool without a name", () => {
   const io = collector()
   assert.equal(runRizzler(["check-tool"], io.io), 2)
   assert.match(io.err.join("\n"), /the command "check-tool" needs the name of the tool/)
+})
+
+test("WF-RZL-02: the check of a tool that is not registered names the registered tools and prints no usage", () => {
+  withMachine((env) => {
+    writeFileSync(
+      env["CMONIQ_TOOLS_FILE"]!,
+      JSON.stringify({ version: 1, tools: { tracehound: { governedBy: "self", rizzdeck: DECK }, bare: {} } }, null, 2),
+      "utf8",
+    )
+
+    const unknown = collector()
+    assert.equal(runRizzler(["check-tool", "nope"], unknown.io), 1)
+    const refusal = unknown.err.join("\n")
+    assert.match(refusal, /^REFUSED: .*"nope"/)
+    assert.match(refusal, /is not registered in .*Registered tools: bare, tracehound\./)
+    assert.doesNotMatch(refusal, /has no rizzdeck|Usage|USAGE/)
+
+    const bare = collector()
+    assert.equal(runRizzler(["check-tool", "bare"], bare.io), 1)
+    assert.match(bare.err.join("\n"), /the tool "bare" has no rizzdeck/)
+  })
 })

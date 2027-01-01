@@ -1,6 +1,6 @@
 {
   "name": "@cmoniq/cmoniq-rizzler",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Single-source rizzdeck compiler for native IDE skills and rizzplays",
   "keywords": [
     "cmoniq",
@@ -55,9 +55,9 @@
   },
   "dependencies": {
     "@cmoniq/cmoniq-config": "^0.11.0",
-    "@cmoniq/cmoniq-ide-adapter": "^0.18.0",
+    "@cmoniq/cmoniq-ide-adapter": "^0.20.0",
     "@cmoniq/cmoniq-logging": "^0.8.0",
-    "@cmoniq/cmoniq-map": "^0.2.0"
+    "@cmoniq/cmoniq-map": "^0.4.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

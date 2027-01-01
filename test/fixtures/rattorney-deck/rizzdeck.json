@@ -96,7 +96,7 @@
         },
         {
           "id": "offline",
-          "heading": "While the board is unreachable",
+          "heading": "While the remote server is unreachable",
           "when": {
             "condition": {
               "name": "offlineStorage"
@@ -334,7 +334,7 @@
         },
         {
           "id": "offline-notices",
-          "heading": "While the board is unreachable",
+          "heading": "While the remote server is unreachable",
           "when": {
             "condition": {
               "name": "offlineStorage"
@@ -363,14 +363,14 @@
           "value": true
         }
       },
-      "title": "The board",
+      "title": "The remote server",
       "description": {
-        "base": "The board holds the requests and the tasks of the machine."
+        "base": "The remote server holds the requests and the tasks of the machine."
       },
       "sections": [
         {
           "id": "board",
-          "heading": "The board",
+          "heading": "The remote server",
           "slices": [
             {
               "file": "slices/board.md"
@@ -381,8 +381,8 @@
       "rizzplay": {
         "priority": "normal",
         "forms": {
-          "brief": "The board.",
-          "nudge": "The board."
+          "brief": "The remote server.",
+          "nudge": "The remote server."
         }
       }
     }
@@ -391,7 +391,7 @@
     {
       "id": "offline-mode",
       "title": "Offline mode",
-      "purpose": "Say that the board is unreachable and land on the local main.",
+      "purpose": "Say that the remote server is unreachable and land on the local main.",
       "when": {
         "condition": {
           "name": "offlineStorage"
@@ -400,8 +400,8 @@
       "priority": "high",
       "forms": {
         "fullFile": "files/offline-mode.md",
-        "brief": "The board is unreachable: land on the local main and say so in one line.",
-        "nudge": "The board is unreachable."
+        "brief": "The remote server is unreachable: land on the local main and say so in one line.",
+        "nudge": "The remote server is unreachable."
       },
       "standaloneFallback": {
         "skill": "use-rattorney",

@@ -2,12 +2,12 @@
 title: "System requirements — rizzler"
 draft_state: ai-generated
 verified: 2026-12-16
-ai_reason: "Written from the requirements that Simon approved on 2026-12-13 (06_agents_working_directory/process-review/drafts/rizzler-requirements-v11.md), but not yet reviewed as a page. Sharpened on 2026-12-16 against the finished rizzstructions rizzplay work (commit e060b384, UC-RIZ-005): the term \"rizzstructions delivers the skills of a tool to an IDE\" now names the three conditions that hold, and the wiring of an IDE to the MCP server of a tool decides the surface of the session instead of the delivery."
+ai_reason: "Written from the requirements that the developer approved on 2026-12-13 (06_agents_working_directory/process-review/drafts/rizzler-requirements-v11.md), but not yet reviewed as a page. Sharpened on 2026-12-16 against the finished rizzstructions rizzplay work (commit e060b384, UC-RIZ-005): the term \"rizzstructions delivers the skills of a tool to an IDE\" now names the three conditions that hold, and the wiring of an IDE to the MCP server of a tool decides the surface of the session instead of the delivery."
 ---
 
 # System requirements — rizzler
 
-Simon approved these rows on 2026-12-13. These rows say what Simon wants, **also when it is not built yet**. **`open`** means not built. **`implemented`** means completely built, but with missing or incomplete proof. **`verified`** means built and proved by its tests. **`partial`** means required and only partly built.
+the developer approved these rows on 2026-12-13. These rows say what the developer wants, **also when it is not built yet**. **`open`** means not built. **`implemented`** means completely built, but with missing or incomplete proof. **`verified`** means built and proved by its tests. **`partial`** means required and only partly built.
 
 rizzler turns the rizzdeck of a Cmoniq tool into the skill files of the agentic IDEs and into the rizzplay of rizzstructions, and installs, checks and removes the skill files of a tool, so that every skill reaches an IDE in exactly one way.
 

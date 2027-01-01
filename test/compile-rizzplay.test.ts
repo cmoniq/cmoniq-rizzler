@@ -188,8 +188,8 @@ test("the full form of a prompt is the text of its file", () => {
   const reminder = rizzplay.reminders.find((entry) => entry.id === "offline-mode")
 
   assert.match(reminder?.forms.full ?? "", /Offline mode is active/)
-  assert.equal(reminder?.forms.brief, "The board is unreachable: land on the local main and say so in one line.")
-  assert.equal(reminder?.forms.nudge, "The board is unreachable.")
+  assert.equal(reminder?.forms.brief, "The remote server is unreachable: land on the local main and say so in one line.")
+  assert.equal(reminder?.forms.nudge, "The remote server is unreachable.")
   assert.equal(reminder?.priority, "high")
   assert.deepEqual(reminder?.standaloneFallback, {
     skill: "use-rattorney",

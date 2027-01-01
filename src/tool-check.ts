@@ -170,6 +170,13 @@ export function checkToolSkills(input: ToolCheckInput): ToolCheckReport {
   const registry = readCmoniqToolsRegistry(registryPath)
   const entry = registry.tools[input.tool]
   const deckFolder = input.deckFolder ?? deckOf(entry)
+  if (entry === undefined && deckFolder === undefined) {
+    const known = Object.keys(registry.tools).sort()
+    throw new Error(
+      `the tool "${input.tool}" is not registered in ${registryPath}. ` +
+        (known.length > 0 ? `Registered tools: ${known.join(", ")}.` : "No tools are registered yet."),
+    )
+  }
   if (deckFolder === undefined) {
     throw new Error(`the tool "${input.tool}" has no rizzdeck: there are no skills to check.`)
   }

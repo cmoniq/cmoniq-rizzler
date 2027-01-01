@@ -44,6 +44,7 @@ import {
   rizzstructionsDelivers,
 } from "./tool-record.js"
 import { writeRizzplaysOfTool, rizzplayInputHashOf } from "./rizzplay-store.js"
+import { stopToolService } from "./stop-tool-service.js"
 
 /** Everything an installation of the skills of a tool reads. */
 export interface ToolInstallInput {
@@ -132,6 +133,8 @@ export interface ToolRemoveReport {
   readonly removed: readonly string[]
   /** The files that were not there. */
   readonly absent: readonly string[]
+  /** Whether a running background service of the tool was stopped. */
+  readonly serviceStopped: boolean
 }
 
 /**
@@ -312,8 +315,9 @@ export function removeToolSkills(input: ToolRemoveInput): ToolRemoveReport {
   const registry = readCmoniqToolsRegistry(registryPath)
   const entry = registry.tools[input.tool]
   const dryRun = input.dryRun === true
-  if (entry === undefined) return { tool: input.tool, removed: [], absent: [] }
+  if (entry === undefined) return { tool: input.tool, removed: [], absent: [], serviceStopped: false }
 
+  const serviceStop = stopToolService({ tool: input.tool, entry, env, dryRun })
   const recorded = [...nativeSkillsOf(entry), ...rizzplaysOf(entry)]
   const removed: string[] = []
   const absent: string[] = []
@@ -337,5 +341,5 @@ export function removeToolSkills(input: ToolRemoveInput): ToolRemoveReport {
     upsertCmoniqToolEntry(registryPath, input.tool, next as CmoniqToolEntry)
   }
 
-  return { tool: input.tool, removed, absent }
+  return { tool: input.tool, removed, absent, serviceStopped: serviceStop.stopped }
 }

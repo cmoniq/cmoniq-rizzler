@@ -2,7 +2,7 @@
 title: "VIS-RZL-001 — Single-source agent instructions compiled for every adoption mode"
 draft_state: ai-generated
 verified: 2026-12-17
-ai_reason: "Written from the vision statement that Simon approved on 2026-12-17, but not yet reviewed as a page."
+ai_reason: "Written from the vision statement that the developer approved on 2026-12-17, but not yet reviewed as a page."
 ---
 
 # VIS-RZL-001 — Single-source agent instructions compiled for every adoption mode

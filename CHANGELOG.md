@@ -2,6 +2,20 @@
 
 All notable changes to `@cmoniq/cmoniq-rizzler` are documented in this file.
 
+## 0.10.0 - 2027-01-01
+
+### Added
+
+- Tool uninstall now stops a running Cmoniq background service cleanly before removing skills and registry entries.
+
+### Fixed
+
+- When a requested tool is not found in the Cmoniq tools registry, error messages now list the currently registered tools.
+
+### Documentation
+
+- Added documented user workflows (`WORKFLOWS.md`).
+
 ## 0.9.0 - 2026-12-31
 
 ### added

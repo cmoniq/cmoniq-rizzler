@@ -82,7 +82,7 @@ test("a skill whose condition does not hold is not compiled", () => {
   assert.equal(
     files.some((file) => file.skillId === "board"),
     false,
-    "the board skill needs the tool of the company",
+    "the remote server skill needs the tool of the company",
   )
 })
 
@@ -97,8 +97,8 @@ test("a section without an active slice is left out", () => {
 test("a section whose condition does not hold is left out", () => {
   const local = fileOf(compileStandaloneSkills(DECK, LOCAL), "use-rattorney")
 
-  assert.equal(local.includes("## While the board is unreachable"), false)
-  assert.match(fileOf(compileStandaloneSkills(DECK, OFFLINE), "use-rattorney"), /## While the board is unreachable/)
+  assert.equal(local.includes("## While the remote server is unreachable"), false)
+  assert.match(fileOf(compileStandaloneSkills(DECK, OFFLINE), "use-rattorney"), /## While the remote server is unreachable/)
 })
 
 test("the emphasis of a slice frames the block of the slice", () => {
@@ -129,7 +129,7 @@ test("a prompt that is not active is not folded into a skill", () => {
   const offline = fileOf(compileStandaloneSkills(DECK, OFFLINE), "use-rattorney")
 
   assert.equal(local.includes("[!WARNING]"), false)
-  assert.match(offline, /> \[!WARNING\]\n>\n> \*\*Offline mode\*\*: The board is unreachable/)
+  assert.match(offline, /> \[!WARNING\]\n>\n> \*\*Offline mode\*\*: The remote server is unreachable/)
 })
 
 test("a slice that is used by two skills is written into both", () => {

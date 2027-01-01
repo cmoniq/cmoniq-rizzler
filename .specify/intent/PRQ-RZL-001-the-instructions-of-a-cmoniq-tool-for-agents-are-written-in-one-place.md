@@ -2,7 +2,7 @@
 title: "PRQ-RZL-001 — The instructions of a Cmoniq tool for agents are written in one place"
 draft_state: ai-generated
 verified: 2026-12-13
-ai_reason: "Written from the requirements that Simon approved on 2026-12-13 (06_agents_working_directory/process-review/drafts/rizzler-requirements-v11.md), but not yet reviewed as a page."
+ai_reason: "Written from the requirements that the developer approved on 2026-12-13 (06_agents_working_directory/process-review/drafts/rizzler-requirements-v11.md), but not yet reviewed as a page."
 ---
 
 # PRQ-RZL-001 — The instructions of a Cmoniq tool for agents are written in one place
@@ -10,7 +10,7 @@ ai_reason: "Written from the requirements that Simon approved on 2026-12-13 (06_
 > **Vision:** [VIS-RZL-001](../vision/VIS-RZL-001-single-source-agent-instructions-compiled-for-every-adoption-mode.md)
 
 *Source: inferred by the agent from Vision 2 §2.3 (the rizzdeck as "each tool's single self-contained authored
-source of usage skills, reminders, and declarative conditional instructions"); not yet stated by Simon.*
+source of usage skills, reminders, and declarative conditional instructions"); not yet stated by the developer.*
 
 ## Statement
 

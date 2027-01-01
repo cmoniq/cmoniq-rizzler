@@ -34,6 +34,8 @@ export interface RizzlerUninstallReport {
   readonly absent: readonly string[]
   /** Whether the rizzler left the list of the Cmoniq tools. */
   readonly registryRemoved: boolean
+  /** Whether a running background service of the rizzler was stopped. */
+  readonly serviceStopped: boolean
   /** Whether the uninstall wrote nothing. */
   readonly dryRun: boolean
 }
@@ -54,6 +56,7 @@ export function uninstallRizzler(input: RizzlerUninstallInput = {}): RizzlerUnin
     removed: report.removed,
     absent: report.absent,
     registryRemoved,
+    serviceStopped: report.serviceStopped,
     dryRun: input.dryRun === true,
   }
 }
