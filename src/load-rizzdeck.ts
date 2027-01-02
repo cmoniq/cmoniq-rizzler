@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { dirname, isAbsolute, join, resolve } from "node:path"
 import { isPlainObject } from "@cmoniq/cmoniq-config"
 import { RIZZDECK_DOCUMENT_KEYS, type Rizzdeck } from "./types.js"
+import { resolveDeclaredWorkflowPath } from "./workflow-parse.js"
 
 /** The name of the folder that holds a rizzdeck, beside the code of the package that ships it. */
 export const DECK_FOLDER_NAME = "rizzdeck"
@@ -104,6 +105,14 @@ export function loadRizzdeck(path: string): Rizzdeck {
   }
 
   const document = parsed as Record<string, unknown>
+  const rawWorkflows = document["workflows"]
+  let workflowContent: string | undefined
+  if (typeof rawWorkflows === "string" && rawWorkflows.trim().length > 0) {
+    const resolvedWorkflow = resolveDeclaredWorkflowPath(folder, rawWorkflows)
+    if (resolvedWorkflow.ok) {
+      workflowContent = readFileSync(resolvedWorkflow.realPath, "utf8")
+    }
+  }
   const deck: Rizzdeck = {
     schemaVersion: document["schemaVersion"] as number,
     tool: document["tool"] as string,
@@ -112,6 +121,8 @@ export function loadRizzdeck(path: string): Rizzdeck {
     ...(document["service"] !== undefined
       ? { service: document["service"] as Rizzdeck["service"] }
       : {}),
+    ...(rawWorkflows !== undefined ? { workflows: rawWorkflows as string } : {}),
+    ...(workflowContent !== undefined ? { workflowContent } : {}),
     conditions: document["conditions"] as Rizzdeck["conditions"],
     skills: (document["skills"] ?? []) as Rizzdeck["skills"],
     reminders: document["reminders"] as Rizzdeck["reminders"],

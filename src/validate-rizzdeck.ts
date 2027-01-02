@@ -14,6 +14,8 @@ import { checkPrompts } from "./validate-prompts.js"
 import { checkContributions } from "./validate-contributions.js"
 import { checkAllowedKeys, checkText } from "./validate-checks.js"
 import { checkService } from "./validate-service.js"
+import { validateDeclaredWorkflows } from "./validate-workflows.js"
+import { checkDuplicateToolBeforeTriggers } from "./validate-tool-before.js"
 import { RIZZDECK_DOCUMENT_KEYS, RIZZDECK_SCHEMA_VERSION, type Rizzdeck } from "./types.js"
 
 const ROOT_ALLOWED_KEYS = [
@@ -22,6 +24,7 @@ const ROOT_ALLOWED_KEYS = [
   "version",
   "configDefaults",
   "service",
+  "workflows",
   "conditions",
   "skills",
   "reminders",
@@ -29,7 +32,7 @@ const ROOT_ALLOWED_KEYS = [
   "contributions",
 ] as const
 
-const ROOT_OBJECT_ALLOWED_KEYS = [...ROOT_ALLOWED_KEYS, "files", "source"] as const
+const ROOT_OBJECT_ALLOWED_KEYS = [...ROOT_ALLOWED_KEYS, "workflowContent", "files", "source"] as const
 
 /** Check the header of the deck: the version of the schema, the tool and the version of the tool. */
 function checkHeader(deck: Rizzdeck, problems: RizzdeckProblem[]): void {
@@ -95,8 +98,10 @@ export function validateRizzdeck(deck: Rizzdeck): void {
   checkHeader(deck, problems)
   checkConditions(deck, problems, knownConditions)
   checkService(deck.service as unknown, problems)
-  const sectionsOfSkills = checkSkills(deck, problems, knownConditions, deckFolder, seenCheckIds)
-  checkPrompts(deck, problems, knownConditions, sectionsOfSkills, deckFolder, seenCheckIds)
+  const parsedWorkflows = validateDeclaredWorkflows(deck, deckFolder, problems)
+  const sectionsOfSkills = checkSkills(deck, problems, knownConditions, deckFolder, seenCheckIds, parsedWorkflows)
+  checkPrompts(deck, problems, knownConditions, sectionsOfSkills, deckFolder, seenCheckIds, parsedWorkflows)
+  checkDuplicateToolBeforeTriggers(deck, parsedWorkflows, problems)
   checkContributions(deck, problems, knownConditions, deckFolder, seenCheckIds)
 
   const cycle = findConditionCycle(deck.conditions ?? {})

@@ -10,7 +10,9 @@ import type { RizzdeckProblem } from "./errors.js"
 import { checkPredicate } from "./validate-predicates.js"
 import { checkAllowedKeys, checkCallout, checkPriority, checkPriorityWhen, checkText, checkWhen } from "./validate-checks.js"
 import { checkAdherenceChecks } from "./validate-adherence-checks.js"
+import { checkWorkflowSliceReference } from "./validate-workflows.js"
 import { checkFollowUpCheck, checkFollowUpChecks, checkSituationCheck, checkTriggers } from "./validate-work-conditions.js"
+import type { ParsedWorkflowFile } from "./workflow-parse.js"
 import { RIZZDECK_SKILL_CONDITIONS, type Rizzdeck } from "./types.js"
 
 /** The sections of every skill of the deck, by the name of the skill. */
@@ -178,14 +180,16 @@ function checkEmphasis(
   })
 }
 
-/** Check the slices of a section: the file of every slice and the emphasis of every slice. */
+/** Check the slices of a section: the file or workflow of every slice and its emphasis. */
 function checkSlices(
   slices: unknown,
   where: string,
   problems: RizzdeckProblem[],
   knownConditions: readonly string[],
-  files: Readonly<Record<string, string>>,
+  deck: Rizzdeck,
+  parsedWorkflows: ParsedWorkflowFile | undefined,
 ): void {
+  const files = deck.files
   if (!Array.isArray(slices)) {
     problems.push({
       cause: `the slices of ${where} are not a list.`,
@@ -199,28 +203,42 @@ function checkSlices(
     if (!isPlainObject(slice)) {
       problems.push({
         cause: `the slice at ${place} is not an object.`,
-        nearest: "A slice holds a file, a condition, an emphasis and the triggers.",
-        wayOut: `Write the slice at ${place} as an object with a file.`,
+        nearest: "A slice holds a file or a workflow, a condition, an emphasis and the triggers.",
+        wayOut: `Write the slice at ${place} as an object with a file or a workflow.`,
       })
       return
     }
-    checkAllowedKeys(slice, ["file", "when", "emphasis", "triggers"], place, problems)
-    const file = slice["file"]
-    if (typeof file !== "string" || file.length === 0) {
+    const hasFile = Object.hasOwn(slice, "file")
+    const hasWorkflow = Object.hasOwn(slice, "workflow")
+    if (hasFile && hasWorkflow) {
+      checkAllowedKeys(slice, ["file", "workflow", "when", "emphasis", "triggers"], place, problems)
       problems.push({
-        cause: `the slice at ${place} names no file.`,
-        nearest: "A slice names the file of its text, e.g. \"slices/install.md\".",
-        wayOut: `Give the slice at ${place} the file of its text.`,
+        cause: `the slice at ${place} names both "file" and "workflow".`,
+        nearest: 'A slice names either a markdown "file" inside the rizzdeck or a "workflow" of the declared workflow file.',
+        wayOut: `Remove either "file" or "workflow" from the slice at ${place}.`,
       })
-    } else if (!(file in files)) {
-      problems.push({
-        cause: `the slice at ${place} names the file "${file}", and the rizzdeck holds no such file.`,
-        nearest:
-          Object.keys(files).length > 0
-            ? `The files the rizzdeck holds: ${Object.keys(files).join(", ")}.`
-            : "The rizzdeck holds no file at all.",
-        wayOut: `Add the file ${file} to the rizzdeck, or change the file of the slice at ${place}.`,
-      })
+    } else if (hasWorkflow) {
+      checkAllowedKeys(slice, ["workflow", "when", "emphasis", "triggers"], place, problems)
+      checkWorkflowSliceReference(slice["workflow"], place, deck, parsedWorkflows, problems)
+    } else {
+      checkAllowedKeys(slice, ["file", "when", "emphasis", "triggers"], place, problems)
+      const file = slice["file"]
+      if (typeof file !== "string" || file.length === 0) {
+        problems.push({
+          cause: `the slice at ${place} names no file.`,
+          nearest: 'A slice names the file of its text (e.g. "slices/install.md") or a workflow id (e.g. "WF-DEMO-01").',
+          wayOut: `Give the slice at ${place} a "file" or a "workflow".`,
+        })
+      } else if (!(file in files)) {
+        problems.push({
+          cause: `the slice at ${place} names the file "${file}", and the rizzdeck holds no such file.`,
+          nearest:
+            Object.keys(files).length > 0
+              ? `The files the rizzdeck holds: ${Object.keys(files).join(", ")}.`
+              : "The rizzdeck holds no file at all.",
+          wayOut: `Add the file ${file} to the rizzdeck, or change the file of the slice at ${place}.`,
+        })
+      }
     }
     checkWhen(slice["when"], place, problems, knownConditions)
     checkTriggers(slice["triggers"], place, RIZZDECK_SKILL_CONDITIONS, problems)
@@ -235,6 +253,7 @@ export function checkSkills(
   knownConditions: readonly string[],
   deckFolder: string,
   seenCheckIds: Map<string, string>,
+  parsedWorkflows?: ParsedWorkflowFile,
 ): SectionsOfSkills {
   const sectionsOfSkills: SectionsOfSkills = new Map()
   if (!Array.isArray(deck.skills)) {
@@ -330,7 +349,7 @@ export function checkSkills(
           sectionIds.add(sectionId)
         }
         checkWhen(section["when"], place, problems, knownConditions)
-        checkSlices(section["slices"], place, problems, knownConditions, deck.files)
+        checkSlices(section["slices"], place, problems, knownConditions, deck, parsedWorkflows)
       })
     }
     if (typeof id === "string" && id.length > 0) sectionsOfSkills.set(id, sectionIds)

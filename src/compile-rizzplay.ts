@@ -8,11 +8,17 @@
 import { createHash } from "node:crypto"
 import { canonicalJson } from "./canonical-json.js"
 import { compileSkill, renderSkillBody, type CompiledEmphasis } from "./compile-skill.js"
+import { compileWorkflowInstructionEntries } from "./compile-workflows.js"
 import { readDeckFile } from "./read-deck-file.js"
 import type { RizzdeckContext } from "./context.js"
 import { evaluateRizzdeckPredicate } from "./predicates.js"
 import { validateRizzdeck } from "./validate-rizzdeck.js"
 import { computeContributionDigest, type RizzplayContribution } from "./contribution-types.js"
+import {
+  isWorkflowConditionalInstruction,
+  parseDeclaredWorkflows,
+  readDeclaredWorkflowContent,
+} from "./workflow-parse.js"
 import type {
   Rizzdeck,
   RizzdeckFollowUpCheck,
@@ -131,6 +137,9 @@ function inputHashOf(deck: Rizzdeck, context: RizzdeckContext): string {
       ...((deck.contributions ?? []).length > 0
         ? { contributions: (deck.contributions ?? []).map(withoutAdherenceChecks) }
         : {}),
+      ...(deck.workflows !== undefined
+        ? { workflows: deck.workflows, workflowContent: readDeclaredWorkflowContent(deck) }
+        : {}),
       files: deck.files,
     },
     context: {
@@ -205,8 +214,33 @@ export function compileRizzplay(deck: Rizzdeck, context: RizzdeckContext = {}): 
   }
 
   const conditionalInstructions: RizzplayPrompt[] = []
+  const parsedWorkflows = parseDeclaredWorkflows(deck)
   for (const instruction of deck.conditionalInstructions ?? []) {
     if (instruction.when !== undefined && !evaluateRizzdeckPredicate(instruction.when, context, conditions)) continue
+    if (isWorkflowConditionalInstruction(instruction)) {
+      if (parsedWorkflows === undefined) continue
+      const resolvedPriority = priorityOf(instruction.priority, instruction.priorityWhen, context, conditions)
+      for (const compiled of compileWorkflowInstructionEntries(instruction, parsedWorkflows, resolvedPriority)) {
+        conditionalInstructions.push({
+          id: compiled.id,
+          title: compiled.title,
+          ...(instruction.when !== undefined ? { when: instruction.when } : {}),
+          on: [...compiled.on],
+          priority: compiled.priority,
+          ...(instruction.priorityWhen !== undefined ? { priorityWhen: instruction.priorityWhen } : {}),
+          trigger: compiled.trigger,
+          until: compiled.until,
+          ...(instruction.followUpCheck !== undefined ? { followUpCheck: instruction.followUpCheck } : {}),
+          ...(instruction.followUpChecks !== undefined ? { followUpChecks: instruction.followUpChecks } : {}),
+          ...(instruction.situationCheck !== undefined ? { situationCheck: instruction.situationCheck } : {}),
+          forms: compiled.forms,
+          ...(instruction.standaloneFallback !== undefined
+            ? { standaloneFallback: instruction.standaloneFallback }
+            : {}),
+        })
+      }
+      continue
+    }
     conditionalInstructions.push({
       id: instruction.id,
       title: instruction.label,

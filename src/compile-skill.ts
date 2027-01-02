@@ -6,9 +6,12 @@
  * `SKILL.md`, and the rizzplay writes the same body into the full form of the prompt.
  */
 import type { RizzdeckContext } from "./context.js"
+import { compileWorkflowInstructionEntries, renderWorkflowSlice } from "./compile-workflows.js"
+import { formatRizzdeckProblems, RizzdeckValidationError } from "./errors.js"
 import { evaluateRizzdeckPredicate } from "./predicates.js"
 import { applyEmphasis, headingOfSection, renderCallout } from "./markdown.js"
 import { readDeckFile } from "./read-deck-file.js"
+import { isWorkflowConditionalInstruction, isWorkflowSlice, parseDeclaredWorkflows } from "./workflow-parse.js"
 import type {
   Rizzdeck,
   RizzdeckCallout,
@@ -141,6 +144,7 @@ export function compileSkill(
   fallbacks: readonly CompiledFallback[] = [],
 ): CompiledSkill {
   const conditions = deck.conditions ?? {}
+  const parsedWorkflows = parseDeclaredWorkflows(deck)
   const sections: CompiledSection[] = []
   const emphasis: CompiledEmphasis[] = []
   const sliceTriggers: RizzdeckTrigger[][] = []
@@ -152,11 +156,30 @@ export function compileSkill(
     for (const slice of section.slices) {
       if (slice.when !== undefined && !evaluateRizzdeckPredicate(slice.when, context, conditions)) continue
       const matched = matchingEmphasis(slice.emphasis, context, conditions)
-      const text = readDeckFile(deck, slice.file).trim()
+      let text: string
+      let sliceKey: string
+      if (isWorkflowSlice(slice)) {
+        const workflow = parsedWorkflows?.workflows.get(slice.workflow)
+        if (workflow === undefined) {
+          throw new RizzdeckValidationError(
+            formatRizzdeckProblems(deck.source, [
+              {
+                cause: `the rizzdeck references workflow "${slice.workflow}", which is not defined in the declared workflow file.`,
+                wayOut: `Declare "workflows" pointing to a file that defines "${slice.workflow}".`,
+              },
+            ]),
+          )
+        }
+        text = renderWorkflowSlice(workflow).trim()
+        sliceKey = slice.workflow
+      } else {
+        text = readDeckFile(deck, slice.file).trim()
+        sliceKey = slice.file
+      }
       blocks.push(applyEmphasis(text, matched))
       if (matched !== undefined) {
         emphasis.push({
-          slice: slice.file,
+          slice: sliceKey,
           ...(matched.prefix !== undefined ? { prefix: matched.prefix } : {}),
           ...(matched.callout !== undefined ? { callout: matched.callout } : {}),
         })
@@ -192,22 +215,38 @@ export function compileSkill(
  */
 export function compileFallbacks(deck: Rizzdeck, context: RizzdeckContext): CompiledFallback[] {
   const conditions = deck.conditions ?? {}
+  const parsedWorkflows = parseDeclaredWorkflows(deck)
   const fallbacks: CompiledFallback[] = []
 
-  const prompts: readonly FallbackPrompt[] = [
+  const prompts: FallbackPrompt[] = [
     ...(deck.reminders ?? []).map((reminder) => ({
       title: reminder.title,
       when: reminder.when,
       forms: reminder.forms,
       fallback: reminder.standaloneFallback,
     })),
-    ...(deck.conditionalInstructions ?? []).map((instruction) => ({
+  ]
+
+  for (const instruction of deck.conditionalInstructions ?? []) {
+    if (isWorkflowConditionalInstruction(instruction)) {
+      if (instruction.standaloneFallback === undefined || parsedWorkflows === undefined) continue
+      if (instruction.when !== undefined && !evaluateRizzdeckPredicate(instruction.when, context, conditions)) continue
+      for (const compiled of compileWorkflowInstructionEntries(instruction, parsedWorkflows, "normal")) {
+        prompts.push({
+          title: compiled.title,
+          forms: { brief: compiled.forms.brief, nudge: compiled.forms.nudge },
+          fallback: instruction.standaloneFallback,
+        })
+      }
+      continue
+    }
+    prompts.push({
       title: instruction.label,
       when: instruction.when,
       forms: instruction.forms,
       fallback: instruction.standaloneFallback,
-    })),
-  ]
+    })
+  }
 
   for (const prompt of prompts) {
     if (prompt.fallback === undefined) continue

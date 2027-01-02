@@ -175,11 +175,15 @@ function collectMatchingChecks(decks: readonly Rizzdeck[], where: RizzdeckAdhere
       }
     }
     for (const instruction of deck.conditionalInstructions ?? []) {
+      const instructionId =
+        "workflow" in instruction && typeof instruction.workflow === "string"
+          ? `workflow-${instruction.workflow.toLowerCase()}`
+          : instruction.id
       for (const entry of instruction.adherenceChecks ?? []) {
         if (entry.where !== where) continue
         checks.push({
           id: entry.id,
-          rizzId: `rizzplay:${deck.tool}:instruction:${instruction.id}`,
+          rizzId: `rizzplay:${deck.tool}:instruction:${instructionId}`,
           where,
           deck: deck.source,
           script: resolve(deckFolder, entry.run),

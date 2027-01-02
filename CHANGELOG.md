@@ -2,6 +2,17 @@
 
 All notable changes to `@cmoniq/cmoniq-rizzler` are documented in this file.
 
+## 0.11.0 - 2027-01-02
+
+### Added
+
+- Rizzdecks can now declare a `workflows` file (such as `../WORKFLOWS.md`) and reference workflows directly (`{ "workflow": "<WF-ID>" }`) in skill sections and `conditionalInstructions`, compiling workflow titles, step tables, recovery branches, and `Step commands` triggers into `SKILL.md` files and rizzplays with full input-hash drift tracking.
+- Rizzdeck validation now verifies declared workflow paths, workflow identifiers, `Step commands` declarations and step ranges, and rejects overlapping `tool.before` command or MCP tool triggers in a single zero-write refusal.
+
+### Documentation
+
+- Documented explicit `WORKFLOWS.md` compilation and validation in `README.md`.
+
 ## 0.10.0 - 2027-01-01
 
 ### Added

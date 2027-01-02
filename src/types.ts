@@ -158,13 +158,26 @@ export interface RizzdeckEmphasis {
   readonly callout?: RizzdeckCallout
 }
 
-/** One slice of a section: a file of the rizzdeck, reused by every section that names it. */
-export interface RizzdeckSlice {
+/** One slice of a section backed by a Markdown file inside the rizzdeck folder. */
+export interface RizzdeckFileSlice {
   readonly file: string
+  readonly workflow?: undefined
   readonly when?: RizzdeckPredicate
   readonly emphasis?: readonly RizzdeckEmphasis[]
   readonly triggers?: readonly RizzdeckTrigger[]
 }
+
+/** One slice of a section compiled explicitly from a workflow of the deck's declared workflow file. */
+export interface RizzdeckWorkflowSlice {
+  readonly file?: undefined
+  readonly workflow: string
+  readonly when?: RizzdeckPredicate
+  readonly emphasis?: readonly RizzdeckEmphasis[]
+  readonly triggers?: readonly RizzdeckTrigger[]
+}
+
+/** One slice of a section: either a file of the rizzdeck or a workflow of the declared workflow file. */
+export type RizzdeckSlice = RizzdeckFileSlice | RizzdeckWorkflowSlice
 
 /** One section of a skill: the slices that carry one part of the skill. */
 export interface RizzdeckSection {
@@ -264,11 +277,12 @@ export interface RizzdeckReminder {
   readonly standaloneFallback?: RizzdeckStandaloneFallback
 }
 
-/** One conditional instruction of a rizzdeck: an instruction that speaks on its events. */
-export interface RizzdeckConditionalInstruction {
+/** One hand-authored conditional instruction of a rizzdeck: an instruction that speaks on its events. */
+export interface RizzdeckManualConditionalInstruction {
   readonly id: string
   readonly label: string
   readonly purpose?: string
+  readonly workflow?: undefined
   readonly when?: RizzdeckPredicate
   readonly on: string | readonly string[]
   readonly priority?: RizzdeckPriority
@@ -282,6 +296,29 @@ export interface RizzdeckConditionalInstruction {
   readonly forms: RizzdeckForms
   readonly standaloneFallback?: RizzdeckStandaloneFallback
 }
+
+/**
+ * One workflow-compiled conditional instruction entry of a rizzdeck (SRQ-RZL-019).
+ *
+ * Compiles each step-command group of the named workflow into a `tool.before` conditional
+ * instruction with `until: "step-end"`.
+ */
+export interface RizzdeckWorkflowConditionalInstruction {
+  readonly workflow: string
+  readonly when?: RizzdeckPredicate
+  readonly priority?: RizzdeckPriority
+  readonly priorityWhen?: RizzdeckPriorityWhen
+  readonly standaloneFallback?: RizzdeckStandaloneFallback
+  readonly followUpCheck?: RizzdeckFollowUpCheck
+  readonly followUpChecks?: readonly RizzdeckFollowUpCheck[]
+  readonly situationCheck?: RizzdeckSituationCheck
+  readonly adherenceChecks?: readonly RizzdeckAdherenceCheck[]
+}
+
+/** One conditional instruction of a rizzdeck: either hand-authored or compiled from a declared workflow. */
+export type RizzdeckConditionalInstruction =
+  | RizzdeckManualConditionalInstruction
+  | RizzdeckWorkflowConditionalInstruction
 
 /** Non-enumerable key storing the raw top-level keys read from `rizzdeck.json` for schema validation. */
 export const RIZZDECK_DOCUMENT_KEYS = Symbol("rizzdeckDocumentKeys")
@@ -298,6 +335,14 @@ export interface Rizzdeck {
    * values into the entry of the tool in the registry of the tools of the machine.
    */
   readonly service?: CmoniqToolService
+  /**
+   * Optional workflow specification file relative to the rizzdeck folder and inside the enclosing
+   * project folder (e.g. `../WORKFLOWS.md`), used when slices or conditional instructions reference
+   * workflows explicitly (SRQ-RZL-019).
+   */
+  readonly workflows?: string
+  /** The UTF-8 text of the declared workflow file when present inside the enclosing project folder. */
+  readonly workflowContent?: string
   readonly conditions?: Readonly<Record<string, RizzdeckPredicate>>
   readonly skills: readonly RizzdeckSkill[]
   readonly reminders?: readonly RizzdeckReminder[]

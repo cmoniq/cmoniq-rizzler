@@ -17,6 +17,7 @@ import {
 } from "./validate-checks.js"
 import type { SectionsOfSkills } from "./validate-skills.js"
 import { checkAdherenceChecks } from "./validate-adherence-checks.js"
+import { checkWorkflowInstructionReference } from "./validate-workflows.js"
 import {
   checkFollowUpCheck,
   checkFollowUpChecks,
@@ -25,6 +26,7 @@ import {
   checkTrigger,
   checkUntil,
 } from "./validate-work-conditions.js"
+import type { ParsedWorkflowFile } from "./workflow-parse.js"
 import type { Rizzdeck } from "./types.js"
 
 const REMINDER_ALLOWED_KEYS = [
@@ -63,6 +65,18 @@ const INSTRUCTION_ALLOWED_KEYS = [
   "adherenceChecks",
   "forms",
   "standaloneFallback",
+] as const
+
+const WORKFLOW_INSTRUCTION_ALLOWED_KEYS = [
+  "workflow",
+  "when",
+  "priority",
+  "priorityWhen",
+  "standaloneFallback",
+  "followUpCheck",
+  "followUpChecks",
+  "situationCheck",
+  "adherenceChecks",
 ] as const
 
 /** Check the three forms of a prompt and the file of the full form. */
@@ -162,6 +176,7 @@ export function checkPrompts(
   sectionsOfSkills: SectionsOfSkills,
   deckFolder: string,
   seenCheckIds: Map<string, string>,
+  parsedWorkflows?: ParsedWorkflowFile,
 ): void {
   const prompts: { readonly list: unknown; readonly kind: string; readonly titleKey: "title" | "label" }[] = [
     { list: deck.reminders, kind: "reminder", titleKey: "title" },
@@ -186,6 +201,20 @@ export function checkPrompts(
           nearest: `A ${kind} holds an id, a ${titleKey}, the three forms and the fallback.`,
           wayOut: `Write ${where} as an object with an id.`,
         })
+        return
+      }
+      if (kind === "conditional instruction" && Object.hasOwn(prompt, "workflow")) {
+        checkAllowedKeys(prompt, WORKFLOW_INSTRUCTION_ALLOWED_KEYS, where, problems, ["cadence"])
+        checkWorkflowInstructionReference(prompt["workflow"], where, deck, parsedWorkflows, problems)
+        checkWhen(prompt["when"], where, problems, knownConditions)
+        checkPriority(prompt["priority"], where, problems)
+        checkPriorityWhen(prompt["priorityWhen"], where, problems, knownConditions)
+        checkNoCadence(prompt["cadence"], where, problems)
+        checkFollowUpCheck(prompt["followUpCheck"], where, problems)
+        checkFollowUpChecks(prompt["followUpChecks"], where, problems)
+        checkSituationCheck(prompt["situationCheck"], where, problems)
+        checkAdherenceChecks(prompt["adherenceChecks"], where, deckFolder, seenCheckIds, problems)
+        checkFallback(prompt["standaloneFallback"], where, problems, sectionsOfSkills)
         return
       }
       checkAllowedKeys(
